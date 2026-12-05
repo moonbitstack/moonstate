@@ -10,3 +10,24 @@ import {
 import {
   "moonbitlang/core/json",
 } for "test"
+
+// Work around upstream moonc v1.0.0-rc1 + moonbitlang/async@0.22.11 wasm-gc scheduler global type mismatch.
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "checkpoint_conformance_test.mbt": [ "native", "wasm", "js" ],
+    "checkpoint_test.mbt": [ "native", "wasm", "js" ],
+    "differential_test.mbt": [ "native", "wasm", "js" ],
+    "engine_test.mbt": [ "native", "wasm", "js" ],
+    "executor_test.mbt": [ "native", "wasm", "js" ],
+    "functional_test.mbt": [ "native", "wasm", "js" ],
+    "graph_test.mbt": [ "native", "wasm", "js" ],
+    "saver_test.mbt": [ "native", "wasm", "js" ],
+    "store_test.mbt": [ "native", "wasm", "js" ],
+    "subgraph_test.mbt": [ "native", "wasm", "js" ],
+    "support_test.mbt": [ "native", "wasm", "js" ],
+    "vectors_data_test.mbt": [ "native", "wasm", "js" ],
+  },
+)

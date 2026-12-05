@@ -1,6 +1,6 @@
 name = "moonbitstack/moonstate"
 
-version = "0.2.2"
+version = "0.2.3"
 
 readme = "README.md"
 
@@ -56,10 +56,10 @@ description = "Durable state graphs for MoonBit: nodes, merging, checkpoints, in
 source = "src"
 
 import {
-  "moonbitlang/async@0.22.5",
-  "moonbitstack/moonjson@0.5.1",
-  "moonbitstack/moondb@0.3.1",
-  "moonbitstack/moontel@0.2.3",
-  "moonbitstack/moonast@0.3.2",
+  "moonbitlang/async@0.22.11",
+  "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/moondb@0.3.3",
+  "moonbitstack/moontel@0.2.4",
+  "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
 }

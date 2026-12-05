@@ -1,6 +1,5 @@
 import {
   "moonbitstack/moonstate",
-  "moonbitlang/async",
   "moonbitlang/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",

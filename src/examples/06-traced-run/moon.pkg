@@ -5,7 +5,6 @@ import {
   "moonbitstack/moontel/otlp/binary",
   "moonbitstack/moontel/otlp/grpc",
   "moonbitstack/moontel/trace",
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }

@@ -6,10 +6,7 @@ import {
 
 options(
   supported_targets: "js",
-  link: {
-    "js": {
-      "exports": [ "reset", "run", "answer", "rewrite", "dump", "restore" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")

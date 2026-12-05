@@ -232,6 +232,7 @@ async fn run_to_stop(running : Demo) -> String {
 ///|
 /// Start a run, or start it over. The saver is fresh, so the ring goes back to the
 /// first phase.
+#export_name("reset")
 pub fn reset(scenario : String) -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     let started = { scenario, saver: @moonstate.MemorySaver::new(), }
@@ -250,6 +251,7 @@ pub fn reset(scenario : String) -> @js_async.Promise[String] {
 /// the last one produced. What the page gets instead is the truthful thing — every
 /// stop the engine actually makes, with the checkpoints behind it — and the ring
 /// is scrubbed over those records.
+#export_name("run")
 pub fn run() -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     match demo.val {
@@ -261,6 +263,7 @@ pub fn run() -> @js_async.Promise[String] {
 
 ///|
 /// Answer the question a run stopped on, and run on from there.
+#export_name("answer")
 pub fn answer(text : String) -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     match demo.val {
@@ -288,6 +291,7 @@ pub fn answer(text : String) -> @js_async.Promise[String] {
 /// Rewrite the state as if `node` had written it, then run what follows it. This
 /// is the whole of time travel: the checkpoints of the abandoned attempt stay in
 /// the thread, and the new ones are written on top of them.
+#export_name("rewrite")
 pub fn rewrite(node : String) -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     match demo.val {
@@ -320,6 +324,7 @@ pub fn rewrite(node : String) -> @js_async.Promise[String] {
 /// Every checkpoint and every write of the thread, as JSON — the whole of what a
 /// `Saver` holds, which is what lets the page keep a run in the browser and pick
 /// it up again after a reload.
+#export_name("dump")
 pub fn dump() -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     match demo.val {
@@ -335,6 +340,7 @@ pub fn dump() -> @js_async.Promise[String] {
 ///|
 /// Put the records back and carry on: the run survives the page, because a
 /// checkpoint is a record and a record is JSON.
+#export_name("restore")
 pub fn restore(
   scenario : String,
   records : String,
