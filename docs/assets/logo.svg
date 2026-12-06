@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moonstate</title><g fill="none" stroke="#a7c9bc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M39.18 12.27A21 21 0 0 1 51.73 24.82"/><path d="M53.36 19.33L51.73 24.82L46.97 21.66"/><path d="M51.73 39.18A21 21 0 0 1 39.18 51.73"/><path d="M44.67 53.36L39.18 51.73L42.34 46.97"/><path d="M24.82 51.73A21 21 0 0 1 12.27 39.18"/><path d="M10.64 44.67L12.27 39.18L17.03 42.34"/><path d="M12.27 24.82A21 21 0 0 1 24.82 12.27"/><path d="M19.33 10.64L24.82 12.27L21.66 17.03"/></g><circle cx="32.00" cy="11.00" r="7.4" fill="#14604e"/><rect x="46.80" y="25.80" width="12.4" height="12.4" rx="3" fill="#faf9f2" stroke="#2c8a7d" stroke-width="3"/><circle cx="32.00" cy="53.00" r="6.4" fill="#faf9f2" stroke="#2c8a7d" stroke-width="3"/><rect x="4.80" y="25.80" width="12.4" height="12.4" rx="3" fill="#faf9f2" stroke="#2c8a7d" stroke-width="3"/><circle cx="32" cy="32" r="3" fill="#2c8a7d"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>moonstate</title>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#111827" stroke="#334155" stroke-width="2"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="14 10"/>
+  <path d="M28 16l5-4-5-4M36 48l-5 4 5 4" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="32" r="4.5" fill="#f8fafc"/>
+  <circle cx="48" cy="32" r="4.5" fill="#38bdf8"/>
+  <circle cx="32" cy="32" r="4" fill="#f59e0b"/>
+</svg>
