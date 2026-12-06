@@ -1,3 +1,4 @@
+try { if (performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") sessionStorage.removeItem("moonstate.theme"); } catch {}
 // Light, dark, or whatever the system says.
 //
 // The first visit follows the system and keeps following it: a person who has
@@ -15,7 +16,7 @@
 
   const stored = () => {
     try {
-      const value = localStorage.getItem(KEY);
+      const value = sessionStorage.getItem(KEY);
       return value === "light" || value === "dark" ? value : null;
     } catch {
       return null;
@@ -44,7 +45,7 @@
   const toggle = () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem(KEY, next);
+      sessionStorage.setItem(KEY, next);
     } catch {
       // A browser that refuses storage still gets the theme for this page.
     }
