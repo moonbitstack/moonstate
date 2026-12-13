@@ -4,6 +4,7 @@ package "moonbitstack/moonstate"
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -75,8 +76,18 @@ pub(all) struct Checkpoint {
   created_at : Int64
   writes : Array[TaskWrite]?
 }
+pub fn Checkpoint::decode_binary(BytesView) -> Self raise GraphError
+pub fn Checkpoint::encode_binary(Self) -> Bytes raise GraphError
 pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Checkpoint::to_json(Self) -> @json.Json
+
+pub(all) struct Command[S, U] {
+  update : U?
+  goto : String?
+  sends : Array[(String, S)]
+}
+pub fn[S, U] Command::new(update? : U, goto? : String, sends? : Array[(String, S)]) -> Self[S, U]
+pub fn[S, U] Command::to_steps(Self[S, U]) -> Array[Step[S, U]]
 
 pub struct Context {
   run : Run
@@ -184,6 +195,8 @@ pub(all) struct Retry {
   attempts : Int32
   delay : Int32
 }
+pub fn Retry::backoff(Self) -> @moonward.Backoff
+pub fn Retry::delay_for(Self, Int32) -> Int32
 
 pub struct Run {
   thread : String

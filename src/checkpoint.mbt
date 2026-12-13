@@ -74,6 +74,35 @@ pub extend Checkpoint with @json.ToJson::{to_json}
 pub extend Checkpoint with @json.FromJson::{from_json}
 
 ///|
+/// Encode a checkpoint into a `moonfory` binary frame.
+pub fn Checkpoint::encode_binary(self : Checkpoint) -> Bytes raise GraphError {
+  let payload = @moonjson.dumps(self.to_json())
+  @moonfory.dumps(payload) catch {
+    error => raise GraphError::Backend(reason="moonfory: " + error.to_string())
+  }
+}
+
+///|
+/// Decode a checkpoint from a `moonfory` binary frame.
+pub fn Checkpoint::decode_binary(
+  bytes : BytesView,
+) -> Checkpoint raise GraphError {
+  let payload : String = @moonfory.loads(bytes.to_owned()) catch {
+    error =>
+      raise GraphError::Unreadable(reason="moonfory: " + error.to_string())
+  }
+  let json = @moonjson.loads(payload, @moonjson.strict) catch {
+    _ => raise GraphError::Unreadable(reason="checkpoint json: malformed")
+  }
+  @json.from_json(json) catch {
+    error =>
+      raise GraphError::Unreadable(
+        reason="checkpoint decode: " + error.to_string(),
+      )
+  }
+}
+
+///|
 /// A checkpoint seen through the graph's own state type: what a caller asks for
 /// when it wants to look at a thread, not to resume it.
 pub(all) struct Snapshot[S] {

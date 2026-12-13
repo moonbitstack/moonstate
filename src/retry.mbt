@@ -11,3 +11,27 @@ pub(all) struct Retry {
 /// Three tries with no pause, the default a durable workflow wants for a step
 /// that talks to something outside the process.
 pub let retry : Retry = { attempts: 3, delay: 0, }
+
+///|
+/// Convert this retry policy to a `@moonward.Backoff` with fixed step delay.
+pub fn Retry::backoff(self : Retry) -> @moonward.Backoff {
+  @moonward.Backoff::new(
+    base=@moondate.Span::new(millis=self.delay.to_int64()),
+    factor=1.0,
+    cap=@moondate.Span::new(millis=self.delay.to_int64()),
+    attempts=self.attempts,
+    jitter=@moonward.Jitter::Rigid,
+  )
+}
+
+///|
+/// Delay in milliseconds before the given retry attempt, computed via `@moonward.Backoff`.
+pub fn Retry::delay_for(self : Retry, attempt : Int32) -> Int32 {
+  let span = self.backoff().delay(attempt)
+  let ms = (span.total_seconds() * 1000.0 + 0.5).to_int()
+  if ms <= 0 {
+    0
+  } else {
+    ms
+  }
+}

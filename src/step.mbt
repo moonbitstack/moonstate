@@ -93,3 +93,40 @@ fn[S : @json.FromJson, U : @json.FromJson] decode_steps(
   }
   steps
 }
+
+///|
+/// Combined node return value bundling an optional state update, next node jump,
+/// and fan-out sends into one value that lowers to `Array[Step[S, U]]`.
+pub(all) struct Command[S, U] {
+  update : U?
+  goto : String?
+  sends : Array[(String, S)]
+}
+
+///|
+/// Build a `Command` with optional update, goto target, and fan-out sends.
+pub fn[S, U] Command::new(
+  update? : U,
+  goto? : String,
+  sends~ : Array[(String, S)] = [],
+) -> Command[S, U] {
+  { update, goto, sends, }
+}
+
+///|
+/// Lower a `Command` into ordered `Step`s (`Write`, then `Send`s, then `Goto`).
+pub fn[S, U] Command::to_steps(self : Command[S, U]) -> Array[Step[S, U]] {
+  let out : Array[Step[S, U]] = []
+  match self.update {
+    Some(u) => out.push(Step::Write(u))
+    None => ()
+  }
+  for item in self.sends {
+    out.push(Step::Send(item.0, item.1))
+  }
+  match self.goto {
+    Some(target) => out.push(Step::Goto(target))
+    None => ()
+  }
+  out
+}

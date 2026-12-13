@@ -345,7 +345,12 @@ async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] d
       attempt = attempt + 1
       if again.length() > 0 {
         match sess.graph.retry_of(sess.pending[again[0]].node) {
-          Some(retry) => if retry.delay > 0 { pause(retry.delay) }
+          Some(retry) => {
+            let ms = retry.delay_for(attempt)
+            if ms > 0 {
+              pause(ms)
+            }
+          }
           None => ()
         }
       }

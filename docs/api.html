@@ -57,6 +57,7 @@
 <a href="#moonstate-refused">Refused</a>
 <a href="#moonstate-builder">Builder</a>
 <a href="#moonstate-checkpoint">Checkpoint</a>
+<a href="#moonstate-command">Command</a>
 <a href="#moonstate-context">Context</a>
 <a href="#moonstate-done">Done</a>
 <a href="#moonstate-entrypoint">Entrypoint</a>
@@ -166,8 +167,20 @@
   writes : Array[TaskWrite]?
 }</code></pre>
 <dl class="fields"><dt><code>id</code></dt><dd><p> Unique within the thread, and ordered by the saver.</p></dd><dt><code>parent</code></dt><dd><p> The checkpoint this one was written on top of, or <code>None</code> for the first.</p></dd><dt><code>seq</code></dt><dd><p> How many checkpoints the thread had written before this one. <code>id</code> is derived from it, so an <code>update</code> that forks the thread does not collide with the checkpoints it forked away from.</p></dd><dt><code>step</code></dt><dd><p> The superstep this checkpoint is about to run.</p></dd><dt><code>state</code></dt><dd><p> The whole state, encoded.</p></dd><dt><code>pending</code></dt><dd><p> The tasks of the next superstep, in the order their writes will be merged.</p></dd><dt><code>interrupt</code></dt><dd><p> Set when the superstep was cut short by <code>Step::Interrupt</code>.</p></dd><dt><code>writes</code></dt><dd><p> The writes recorded for this checkpoint&#x27;s tasks. A saver fills this in when it reads the checkpoint back; it is never part of what <code>put</code> stores.</p></dd></dl>
+<div class="member" id="moonstate-checkpoint-decode_binary"><pre class="sig"><code>pub fn Checkpoint::decode_binary(BytesView) -&gt; Self raise GraphError</code></pre><p>Decode a checkpoint from a <code>moonfory</code> binary frame.</p></div>
+<div class="member" id="moonstate-checkpoint-encode_binary"><pre class="sig"><code>pub fn Checkpoint::encode_binary(Self) -&gt; Bytes raise GraphError</code></pre><p>Encode a checkpoint into a <code>moonfory</code> binary frame.</p></div>
 <div class="member" id="moonstate-checkpoint-from_json"><pre class="sig"><code>pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
 <div class="member" id="moonstate-checkpoint-to_json"><pre class="sig"><code>pub fn Checkpoint::to_json(Self) -&gt; @json.Json</code></pre></div>
+</article>
+<article id="moonstate-command"><h3><span class="kind">struct</span> Command</h3>
+<p>Combined node return value bundling an optional state update, next node jump, and fan-out sends into one value that lowers to <code>Array[Step[S, U]]</code>.</p>
+<pre class="sig"><code>pub(all) struct Command[S, U] {
+  update : U?
+  goto : String?
+  sends : Array[(String, S)]
+}</code></pre>
+<div class="member" id="moonstate-command-new"><pre class="sig"><code>pub fn[S, U] Command::new(update? : U, goto? : String, sends? : Array[(String, S)]) -&gt; Self[S, U]</code></pre><p>Build a <code>Command</code> with optional update, goto target, and fan-out sends.</p></div>
+<div class="member" id="moonstate-command-to_steps"><pre class="sig"><code>pub fn[S, U] Command::to_steps(Self[S, U]) -&gt; Array[Step[S, U]]</code></pre><p>Lower a <code>Command</code> into ordered <code>Step</code>s (<code>Write</code>, then <code>Send</code>s, then <code>Goto</code>).</p></div>
 </article>
 <article id="moonstate-context"><h3><span class="kind">struct</span> Context</h3>
 <p>What an entrypoint hands its body: the run it belongs to, and the machinery a task call needs. One context per attempt; <code>call</code> advances it, which is how a replayed run lines its calls up with the recorded ones.</p>
@@ -275,6 +288,8 @@
   attempts : Int32
   delay : Int32
 }</code></pre>
+<div class="member" id="moonstate-retry-backoff"><pre class="sig"><code>pub fn Retry::backoff(Self) -&gt; @moonward.Backoff</code></pre><p>Convert this retry policy to a <code>@moonward.Backoff</code> with fixed step delay.</p></div>
+<div class="member" id="moonstate-retry-delay_for"><pre class="sig"><code>pub fn Retry::delay_for(Self, Int32) -&gt; Int32</code></pre><p>Delay in milliseconds before the given retry attempt, computed via <code>@moonward.Backoff</code>.</p></div>
 </article>
 <article id="moonstate-run"><h3><span class="kind">struct</span> Run</h3>
 <p>What a node is handed besides the state: which thread it belongs to, which superstep it is running in, where to put long-term memory, how to report progress, and how to stop.  A run handle belongs to one task. Calling <code>cancel</code> on it stops the thread at the next superstep boundary — never in the middle of a node, so what a node wrote before asking to stop is kept.</p>

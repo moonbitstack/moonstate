@@ -315,3 +315,35 @@ async test "a finished task is not run twice when its neighbour fails" {
   assert_eq(steady_runs.val, 1)
   assert_eq(wobbly_runs.val, 2)
 }
+
+///|
+test "Retry::delay_for, Command::to_steps, and Checkpoint binary round-trip" {
+  let r : @moonstate.Retry = { attempts: 3, delay: 25, }
+  assert_eq(r.delay_for(1), 25)
+  assert_eq(r.delay_for(2), 25)
+  let cmd : @moonstate.Command[Int32, Int32] = @moonstate.Command::new(
+    update=7,
+    goto="next",
+    sends=[("worker", 9)],
+  )
+  let steps = cmd.to_steps()
+  assert_eq(steps.length(), 3)
+  let cp : @moonstate.Checkpoint = {
+    thread: "t1",
+    id: "cp-1",
+    parent: None,
+    seq: 0,
+    step: 1,
+    state: Json::object({ "x": Json(42) }),
+    pending: [{ node: "a", input: None, }],
+    interrupt: None,
+    created_at: 100L,
+    writes: None,
+  }
+  let bin = cp.encode_binary()
+  let decoded = @moonstate.Checkpoint::decode_binary(bin[:])
+  assert_eq(decoded.thread, "t1")
+  assert_eq(decoded.id, "cp-1")
+  assert_eq(decoded.step, 1)
+  assert_eq(decoded.state, cp.state)
+}
