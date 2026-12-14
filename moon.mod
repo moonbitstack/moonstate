@@ -1,6 +1,6 @@
 name = "moonbitstack/moonstate"
 
-version = "0.2.5"
+version = "0.2.6"
 
 readme = "README.md"
 
@@ -58,11 +58,11 @@ source = "src"
 import {
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonjson@0.5.3",
-  "moonbitstack/moondb@0.4.0",
-  "moonbitstack/moontel@0.3.2",
+  "moonbitstack/moondb@0.4.3",
+  "moonbitstack/moontel@0.3.6",
   "moonbitstack/moonast@0.3.3",
   "moonbitstack/moonward@0.3.3",
   "moonbitstack/moonfory@0.2.2",
-  "moonbitstack/moondate@0.2.2",
+  "moonbitstack/moondate@0.2.3",
   "moonbitlang/parser@0.4.9",
 }

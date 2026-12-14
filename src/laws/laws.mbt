@@ -1,0 +1,49 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+///|
+pub fn superstep_strictly_increasing(
+  step : Int32,
+) -> Int32 where {
+  proof_require: step >= 0 && step < 2147483647,
+  proof_ensure: res => res == step + 1 && res > step,
+} {
+  step + 1
+}
+
+///|
+pub fn recursion_limit_halts(
+  step : Int32,
+  max_steps : Int32,
+  has_frontier : Bool,
+) -> Bool where {
+  proof_require: step >= max_steps && max_steps >= 0,
+  proof_ensure: res => !res,
+} {
+  if step >= max_steps {
+    false
+  } else {
+    has_frontier
+  }
+}
+
+///|
+pub fn checkpoint_parent_chain_ordered(
+  parent_seq : Int32,
+) -> Int32 where {
+  proof_require: parent_seq >= 0 && parent_seq < 2147483647,
+  proof_ensure: res => res == parent_seq + 1 && res > parent_seq,
+} {
+  parent_seq + 1
+}
+
+///|
+pub fn interrupt_blocks_commit(
+  interrupted : Bool,
+  valid_state : Bool,
+) -> Bool where {
+  proof_require: interrupted,
+  proof_ensure: res => !res,
+} {
+  !interrupted && valid_state
+}
