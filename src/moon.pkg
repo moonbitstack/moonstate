@@ -6,6 +6,9 @@ import {
   "moonbitlang/core/json",
   "moonbitstack/moonjson",
   "moonbitstack/moonward",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/lock",
+  "moonbitstack/moonsync/chan",
   "moonbitstack/moonfory",
   "moonbitstack/moondate",
 }

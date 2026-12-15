@@ -72,6 +72,7 @@
 <a href="#moonstate-run">Run</a>
 <a href="#moonstate-snapshot">Snapshot</a>
 <a href="#moonstate-step">Step</a>
+<a href="#moonstate-superstepsync">SuperstepSync</a>
 <a href="#moonstate-task">Task</a>
 <a href="#moonstate-taskwrite">TaskWrite</a>
 <a href="#moonstate-work">Work</a>
@@ -305,6 +306,7 @@
   writes : Array[TaskWrite]
 }</code></pre>
 <div class="member" id="moonstate-run-answer"><pre class="sig"><code>pub fn Run::answer(Self) -&gt; @json.Json?</code></pre><p>The answer <code>resume</code> was called with, for the node that asked for it.</p></div>
+<div class="member" id="moonstate-run-bind_cancel_token"><pre class="sig"><code>pub fn Run::bind_cancel_token(Self, @moonsync.CancelToken) -&gt; Unit</code></pre><p>Bind a <code>moonsync.CancelToken</code> to this <code>Run</code> so cancelling the token (or any ancestor) immediately requests superstep cancellation.</p></div>
 <div class="member" id="moonstate-run-cancel"><pre class="sig"><code>pub fn Run::cancel(Self) -&gt; Unit</code></pre><p>Ask the thread to stop at the next superstep boundary.</p></div>
 <div class="member" id="moonstate-run-checkpoint"><pre class="sig"><code>pub fn Run::checkpoint(Self) -&gt; String</code></pre><p>The checkpoint this superstep&#x27;s writes are filed under. A node that keeps its own progress in <code>Saver::put_writes</code> needs it.</p></div>
 <div class="member" id="moonstate-run-emit"><pre class="sig"><code>pub fn Run::emit(Self, @json.Json) -&gt; Unit</code></pre><p>Report progress to whoever is streaming this run. Does nothing when nobody is.</p></div>
@@ -340,6 +342,20 @@
 <dl class="fields"><dt><code>Write</code></dt><dd><p> Fold <code>U</code> into the state with the graph&#x27;s merge function.</p></dd><dt><code>Goto</code></dt><dd><p> Leave the node&#x27;s declared successors behind and run this node next.</p></dd><dt><code>Send</code></dt><dd><p> Queue this node for the next superstep with its own input state, which is how a fan-out hands each branch a different slice of the work.</p></dd><dt><code>Interrupt</code></dt><dd><p> Stop before the next superstep and wait for <code>resume</code>. The node that returned this runs again from the same input when the thread resumes, and reads the answer through <code>Run::answer</code>.</p></dd></dl>
 <div class="member" id="moonstate-step-decode"><pre class="sig"><code>pub fn[S : @json.FromJson, U : @json.FromJson] Step::decode(@json.Json) -&gt; Self[S, U] raise GraphError</code></pre><p>Read back a step written by <code>encode</code>. A step that cannot be decoded cannot be applied, and guessing at it would corrupt the state silently.</p></div>
 <div class="member" id="moonstate-step-encode"><pre class="sig"><code>pub fn[S : @json.ToJson, U : @json.ToJson] Step::encode(Self[S, U]) -&gt; @json.Json</code></pre><p>The wire form of a step: what a <code>Work</code> carries back from wherever the node ran. Executors only ever see this, which is what lets a node run in another process without the graph itself crossing the boundary.</p></div>
+</article>
+<article id="moonstate-superstepsync"><h3><span class="kind">struct</span> SuperstepSync</h3>
+<p>Superstep synchronization coordinator combining a reusable phase <code>Barrier</code>, <code>Broadcast[Json]</code> event fan-out, and hierarchical <code>CancelToken</code>.</p>
+<pre class="sig"><code>pub struct SuperstepSync {
+  barrier : @lock.Barrier
+  events : @chan.Broadcast[@json.Json]
+  cancel : @moonsync.CancelToken
+}</code></pre>
+<div class="member" id="moonstate-superstepsync-arrive"><pre class="sig"><code>pub fn SuperstepSync::arrive(Self) -&gt; Bool</code></pre><p>Arrive at the superstep phase barrier. Returns <code>true</code> if the phase completed.</p></div>
+<div class="member" id="moonstate-superstepsync-generation"><pre class="sig"><code>pub fn SuperstepSync::generation(Self) -&gt; Int64</code></pre><p>Return the current completed barrier generation.</p></div>
+<div class="member" id="moonstate-superstepsync-new"><pre class="sig"><code>pub fn SuperstepSync::new(workers~ : Int32, replay? : Int32) -&gt; Self</code></pre><p>Create a <code>SuperstepSync</code> for <code>workers</code> participants with optional event <code>replay</code>.</p></div>
+<div class="member" id="moonstate-superstepsync-publish_event"><pre class="sig"><code>pub fn SuperstepSync::publish_event(Self, @json.Json) -&gt; Int64</code></pre><p>Publish a superstep telemetry/progress <code>Json</code> event to all subscribers.</p></div>
+<div class="member" id="moonstate-superstepsync-subscribe"><pre class="sig"><code>pub fn SuperstepSync::subscribe(Self) -&gt; @chan.BroadcastRx[@json.Json]</code></pre><p>Subscribe to superstep events (receiving up to <code>replay</code> recent events).</p></div>
+<div class="member" id="moonstate-superstepsync-token"><pre class="sig"><code>pub fn SuperstepSync::token(Self) -&gt; @moonsync.CancelToken</code></pre><p>Return the underlying <code>CancelToken</code>.</p></div>
 </article>
 <article id="moonstate-task"><h3><span class="kind">struct</span> Task</h3>
 <p>A step that is recorded when it finishes. Calling one through <code>Task::call</code> writes its result to the checkpoint before the entrypoint moves on, so a run that replays after a crash reuses the result instead of doing the work twice.</p>

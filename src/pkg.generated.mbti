@@ -4,6 +4,9 @@ package "moonbitstack/moonstate"
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/chan",
+  "moonbitstack/moonsync/lock",
   "moonbitstack/moonward",
 }
 
@@ -210,6 +213,7 @@ pub struct Run {
   writes : Array[TaskWrite]
 }
 pub fn Run::answer(Self) -> @json.Json?
+pub fn Run::bind_cancel_token(Self, @moonsync.CancelToken) -> Unit
 pub fn Run::cancel(Self) -> Unit
 pub fn Run::checkpoint(Self) -> String
 pub fn Run::emit(Self, @json.Json) -> Unit
@@ -239,6 +243,19 @@ pub(all) enum Step[S, U] {
 }
 pub fn[S : @json.FromJson, U : @json.FromJson] Step::decode(@json.Json) -> Self[S, U] raise GraphError
 pub fn[S : @json.ToJson, U : @json.ToJson] Step::encode(Self[S, U]) -> @json.Json
+
+pub struct SuperstepSync {
+  barrier : @lock.Barrier
+  events : @chan.Broadcast[@json.Json]
+  cancel : @moonsync.CancelToken
+}
+pub fn SuperstepSync::arrive(Self) -> Bool
+pub fn SuperstepSync::generation(Self) -> Int64
+pub fn SuperstepSync::new(workers~ : Int32, replay? : Int32) -> Self
+pub fn SuperstepSync::publish_event(Self, @json.Json) -> Int64
+pub fn SuperstepSync::subscribe(Self) -> @chan.BroadcastRx[@json.Json]
+pub fn SuperstepSync::token(Self) -> @moonsync.CancelToken
+pub impl @moonsync.Closable for SuperstepSync
 
 pub struct Task[I, O] {
   name : String
