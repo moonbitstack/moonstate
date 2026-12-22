@@ -47,3 +47,38 @@ pub fn interrupt_blocks_commit(
 } {
   !interrupted && valid_state
 }
+
+///|
+pub fn last_value_write_exclusive(
+  existing_writes : Int32,
+) -> Bool where {
+  proof_require: existing_writes >= 0 && existing_writes <= 1000,
+  proof_ensure: res => res == (existing_writes == 0),
+} {
+  existing_writes == 0
+}
+
+///|
+pub fn fork_prefix_immutable(
+  src_len : Int32,
+  fork_idx : Int32,
+) -> Int32 where {
+  proof_require: src_len >= 1 &&
+  fork_idx >= 0 &&
+  fork_idx < src_len &&
+  src_len <= 100000,
+  proof_ensure: res => res == fork_idx + 1 && res <= src_len,
+} {
+  fork_idx + 1
+}
+
+///|
+pub fn send_fanout_covered(
+  total : Int32,
+  done : Int32,
+) -> Bool where {
+  proof_require: total >= 0 && done >= 0 && done <= total && total <= 100000,
+  proof_ensure: res => res == (done == total),
+} {
+  done == total
+}

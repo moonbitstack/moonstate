@@ -28,6 +28,7 @@ options(
     "differential_test.mbt": [ "native", "wasm", "js" ],
     "engine_test.mbt": [ "native", "wasm", "js" ],
     "executor_test.mbt": [ "native", "wasm", "js" ],
+    "fork_test.mbt": [ "native", "wasm", "js" ],
     "functional_test.mbt": [ "native", "wasm", "js" ],
     "graph_test.mbt": [ "native", "wasm", "js" ],
     "saver_test.mbt": [ "native", "wasm", "js" ],

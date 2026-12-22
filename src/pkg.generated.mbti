@@ -11,11 +11,17 @@ import {
 }
 
 // Values
+pub fn bytes_codec() -> Codec[Bytes]
+
 pub let default_limit : Int32
 
 pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, Context) -> O, saver? : &Saver, store? : &Store, executor? : &Executor, limit? : Int32) -> Entrypoint[I, O] raise Refused
 
+pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -> Codec[T]
+
 pub let inline : &Executor
+
+pub fn[T : @json.ToJson + @json.FromJson] json_codec() -> Codec[T]
 
 pub let retry : Retry
 
@@ -45,6 +51,14 @@ pub(all) suberror Refused {
 }
 
 // Types and methods
+pub struct BinOp[T] {
+  mut current : T
+  combine : (T, T) -> T
+}
+pub fn[T] BinOp::get(Self[T]) -> T
+pub fn[T] BinOp::new(T, (T, T) -> T) -> Self[T]
+pub fn[T] BinOp::write(Self[T], T) -> Unit
+
 pub struct Builder[S, U] {
   merge : (S, U) -> S
   initial : S
@@ -58,6 +72,7 @@ pub struct Builder[S, U] {
 }
 pub fn[S, U] Builder::branch(Self[S, U], String, async (S) -> Array[String]) -> Self[S, U]
 pub fn[S, U] Builder::compile(Self[S, U], String, saver? : &Saver, store? : &Store, executor? : &Executor, limit? : Int32) -> Graph[S, U] raise Refused
+pub fn[S, U] Builder::dead_end_cycles(Self[S, U]) -> Array[String]
 pub fn[S, U] Builder::edge(Self[S, U], String, String) -> Self[S, U]
 pub fn[S, U] Builder::entry(Self[S, U], String) -> Self[S, U]
 pub fn[S, U] Builder::join(Self[S, U], Array[String], String) -> Self[S, U]
@@ -65,6 +80,18 @@ pub fn[S, U] Builder::new(merge~ : (S, U) -> S, initial~ : S) -> Self[S, U]
 pub fn[S, U] Builder::node(Self[S, U], String, async (S, Run) -> Array[Step[S, U]], retry? : Retry) -> Self[S, U]
 pub fn[S, U] Builder::routed(Self[S, U], String) -> Self[S, U]
 pub fn[T : @json.ToJson + @json.FromJson, V : @json.ToJson + @json.FromJson, S, U] Builder::subgraph(Self[S, U], String, Graph[T, V], enter~ : (S) -> T, leave~ : (T) -> U) -> Self[S, U]
+
+pub struct CachePolicy[K, V] {
+  ttl_ms : Int64
+  entries : Map[K, (V, Int64)]
+  mut hits : Int32
+  mut misses : Int32
+}
+pub fn[K, V] CachePolicy::clear(Self[K, V]) -> Unit
+pub fn[K : Eq + Hash, V] CachePolicy::get_or_compute(Self[K, V], K, Int64, () -> V) -> V
+pub fn[K, V] CachePolicy::hits(Self[K, V]) -> Int32
+pub fn[K, V] CachePolicy::misses(Self[K, V]) -> Int32
+pub fn[K : Eq + Hash, V] CachePolicy::new(ttl_ms? : Int64) -> Self[K, V]
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Checkpoint {
@@ -83,6 +110,14 @@ pub fn Checkpoint::decode_binary(BytesView) -> Self raise GraphError
 pub fn Checkpoint::encode_binary(Self) -> Bytes raise GraphError
 pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Checkpoint::to_json(Self) -> @json.Json
+
+pub struct Codec[T] {
+  encode_fn : (T) -> Payload raise GraphError
+  decode_fn : (Payload) -> T raise GraphError
+}
+pub fn[T] Codec::decode(Self[T], Payload) -> T raise GraphError
+pub fn[T] Codec::encode(Self[T], T) -> Payload raise GraphError
+pub fn[T] Codec::new(encode~ : (T) -> Payload raise GraphError, decode~ : (Payload) -> T raise GraphError) -> Self[T]
 
 pub(all) struct Command[S, U] {
   update : U?
@@ -115,6 +150,14 @@ pub struct Entrypoint[I, O] {
 }
 pub async fn[I, O] Entrypoint::run(Self[I, O], I, thread? : String) -> O raise GraphError
 
+pub struct Ephemeral[T] {
+  mut value : T?
+}
+pub fn[T] Ephemeral::finish_step(Self[T]) -> Unit
+pub fn[T] Ephemeral::get(Self[T]) -> T?
+pub fn[T] Ephemeral::new() -> Self[T]
+pub fn[T] Ephemeral::set(Self[T], T) -> Unit
+
 pub(all) enum Event[S, U] {
   Values(S)
   Updates(node~ : String, U)
@@ -146,6 +189,7 @@ pub struct Graph[S, U] {
   executor : &Executor
   limit : Int32
 }
+pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::fork(Self[S, U], from_thread~ : String, checkpoint_id~ : String, to_thread~ : String, patch? : U) -> Snapshot[S] raise GraphError
 pub async fn[S : @json.FromJson, U] Graph::history(Self[S, U], String) -> Array[Snapshot[S]] raise GraphError
 pub fn[S, U] Graph::limit(Self[S, U]) -> Int32
 pub fn[S, U] Graph::name(Self[S, U]) -> String
@@ -161,6 +205,15 @@ pub(all) struct Item {
   key : String
   value : @json.Json
 }
+
+pub struct LastValue[T] {
+  mut current : T?
+  mut step_writes : Int32
+}
+pub fn[T] LastValue::finish_step(Self[T]) -> Unit
+pub fn[T] LastValue::get(Self[T]) -> T?
+pub fn[T] LastValue::new(initial? : T) -> Self[T]
+pub fn[T] LastValue::write(Self[T], T) -> Unit raise GraphError
 
 pub struct MemorySaver {
   threads : Map[String, Array[Checkpoint]]
@@ -185,6 +238,13 @@ pub async fn MemoryStore::search(Self, Array[String], query? : String, filter? :
 pub impl Store for MemoryStore
 
 type NodeSpec[S, U]
+
+pub(all) enum Payload {
+  InMemory(String)
+  RawBytes(Bytes)
+  Fory(Bytes)
+  Json(@json.Json)
+}
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Pending {
@@ -271,6 +331,15 @@ pub(all) struct TaskWrite {
 }
 pub fn TaskWrite::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskWrite::to_json(Self) -> @json.Json
+
+pub struct Topic[T] {
+  items : Array[T]
+  accumulate : Bool
+}
+pub fn[T] Topic::finish_step(Self[T]) -> Unit
+pub fn[T] Topic::items(Self[T]) -> Array[T]
+pub fn[T] Topic::new(accumulate? : Bool) -> Self[T]
+pub fn[T] Topic::publish(Self[T], T) -> Unit
 
 pub(all) struct Work {
   graph : String

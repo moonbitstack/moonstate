@@ -1,6 +1,6 @@
 name = "moonbitstack/moonstate"
 
-version = "0.2.10"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -48,7 +48,6 @@ keywords = [
   "otel-tracing",
   "tracing",
   "observability",
-  "moonbit",
 ]
 
 description = "Durable state graphs for MoonBit: nodes, merging, checkpoints, interrupts and resume. No model in sight."

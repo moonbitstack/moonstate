@@ -4,9 +4,15 @@ package "moonbitstack/moonstate/laws"
 // Values
 pub fn checkpoint_parent_chain_ordered(Int32) -> Int32
 
+pub fn fork_prefix_immutable(Int32, Int32) -> Int32
+
 pub fn interrupt_blocks_commit(Bool, Bool) -> Bool
 
+pub fn last_value_write_exclusive(Int32) -> Bool
+
 pub fn recursion_limit_halts(Int32, Int32, Bool) -> Bool
+
+pub fn send_fanout_covered(Int32, Int32) -> Bool
 
 pub fn superstep_strictly_increasing(Int32) -> Int32
 

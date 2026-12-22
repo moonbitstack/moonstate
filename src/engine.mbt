@@ -846,6 +846,49 @@ pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::update(
 }
 
 ///|
+/// Fork a new independent thread from a specific historical checkpoint on
+/// `from_thread`, optionally applying `patch` without mutating the source
+/// thread's history.
+pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::fork(
+  self : Graph[S, U],
+  from_thread~ : String,
+  checkpoint_id~ : String,
+  to_thread~ : String,
+  patch? : U,
+) -> Snapshot[S] raise GraphError {
+  let saver = match self.saver {
+    Some(s) => s
+    None => raise GraphError::MissingThread(thread=from_thread)
+  }
+  let source = match
+    (saver.get(from_thread, id=checkpoint_id) catch {
+      error => raise GraphError::Backend(reason=error_text(error))
+    }) {
+    Some(cp) => cp
+    None => raise GraphError::MissingThread(thread=from_thread)
+  }
+  let base_state = self.decode(source.state)
+  let next_state = match patch {
+    Some(u) => (self.merge)(base_state, u)
+    None => base_state
+  }
+  let record : Checkpoint = {
+    thread: to_thread,
+    id: "cp-000001",
+    parent: Some(source.id),
+    seq: 1,
+    step: source.step,
+    state: @json.to_json(next_state),
+    pending: source.pending,
+    interrupt: None,
+    created_at: @env.now().reinterpret_as_int64(),
+    writes: None,
+  }
+  save(saver, record)
+  record.into_snapshot(json => self.decode(json))
+}
+
+///|
 /// Run a compiled graph as one node of another. The nested thread is named after
 /// the parent's checkpoint, so re-entering the same parent superstep starts a
 /// fresh child instead of reading the abandoned attempt's checkpoints.

@@ -55,18 +55,24 @@
         <div class="group"><b>moonstate</b>
 <a href="#moonstate-grapherror">GraphError</a>
 <a href="#moonstate-refused">Refused</a>
+<a href="#moonstate-binop">BinOp</a>
 <a href="#moonstate-builder">Builder</a>
+<a href="#moonstate-cachepolicy">CachePolicy</a>
 <a href="#moonstate-checkpoint">Checkpoint</a>
+<a href="#moonstate-codec">Codec</a>
 <a href="#moonstate-command">Command</a>
 <a href="#moonstate-context">Context</a>
 <a href="#moonstate-done">Done</a>
 <a href="#moonstate-entrypoint">Entrypoint</a>
+<a href="#moonstate-ephemeral">Ephemeral</a>
 <a href="#moonstate-event">Event</a>
 <a href="#moonstate-frame">Frame</a>
 <a href="#moonstate-graph">Graph</a>
 <a href="#moonstate-item">Item</a>
+<a href="#moonstate-lastvalue">LastValue</a>
 <a href="#moonstate-memorysaver">MemorySaver</a>
 <a href="#moonstate-memorystore">MemoryStore</a>
+<a href="#moonstate-payload">Payload</a>
 <a href="#moonstate-pending">Pending</a>
 <a href="#moonstate-retry">Retry</a>
 <a href="#moonstate-run">Run</a>
@@ -75,6 +81,7 @@
 <a href="#moonstate-superstepsync">SuperstepSync</a>
 <a href="#moonstate-task">Task</a>
 <a href="#moonstate-taskwrite">TaskWrite</a>
+<a href="#moonstate-topic">Topic</a>
 <a href="#moonstate-work">Work</a>
 <a href="#moonstate-executor">Executor</a>
 <a href="#moonstate-saver">Saver</a>
@@ -130,6 +137,16 @@
   NoExit
 }</code></pre>
 </article>
+<article id="moonstate-binop"><h3><span class="kind">struct</span> BinOp</h3>
+<p>Associative binary reduction channel (e.g. message append or sum counter).</p>
+<pre class="sig"><code>pub struct BinOp[T] {
+  mut current : T
+  combine : (T, T) -&gt; T
+}</code></pre>
+<div class="member" id="moonstate-binop-get"><pre class="sig"><code>pub fn[T] BinOp::get(Self[T]) -&gt; T</code></pre><p>Read the accumulated value.</p></div>
+<div class="member" id="moonstate-binop-new"><pre class="sig"><code>pub fn[T] BinOp::new(T, (T, T) -&gt; T) -&gt; Self[T]</code></pre><p>Create a [<code>BinOp</code>] channel with initial value and combining function.</p></div>
+<div class="member" id="moonstate-binop-write"><pre class="sig"><code>pub fn[T] BinOp::write(Self[T], T) -&gt; Unit</code></pre><p>Fold <code>delta</code> into the current value.</p></div>
+</article>
 <article id="moonstate-builder"><h3><span class="kind">struct</span> Builder</h3>
 <p>Accumulates nodes and edges, then checks them once in <code>compile</code>. Every method returns the builder, so a graph reads as one chain.</p>
 <pre class="sig"><code>pub struct Builder[S, U] {
@@ -145,6 +162,7 @@
 }</code></pre>
 <div class="member" id="moonstate-builder-branch"><pre class="sig"><code>pub fn[S, U] Builder::branch(Self[S, U], String, async (S) -&gt; Array[String]) -&gt; Self[S, U]</code></pre><p>Let <code>route</code> decide where to go after <code>from</code>. It is called with the state as merged at the end of the superstep, so it sees what the nodes wrote.</p></div>
 <div class="member" id="moonstate-builder-compile"><pre class="sig"><code>pub fn[S, U] Builder::compile(Self[S, U], String, saver? : &amp;Saver, store? : &amp;Store, executor? : &amp;Executor, limit? : Int32) -&gt; Graph[S, U] raise Refused</code></pre><p>Fold the collected structure into a graph, refusing a definition that cannot run: an edge to nowhere, a node nothing reaches, a graph with no end.</p></div>
+<div class="member" id="moonstate-builder-dead_end_cycles"><pre class="sig"><code>pub fn[S, U] Builder::dead_end_cycles(Self[S, U]) -&gt; Array[String]</code></pre><p>Detect nodes that have no static path to any terminal exit node (dead-end cycles). Returns the names of trapped nodes; empty means every node can statically reach an exit. Graphs with dynamic conditional branches are treated conservatively and return <code>[]</code>.</p></div>
 <div class="member" id="moonstate-builder-edge"><pre class="sig"><code>pub fn[S, U] Builder::edge(Self[S, U], String, String) -&gt; Self[S, U]</code></pre><p>Run <code>to</code> after <code>from</code>, unconditionally.</p></div>
 <div class="member" id="moonstate-builder-entry"><pre class="sig"><code>pub fn[S, U] Builder::entry(Self[S, U], String) -&gt; Self[S, U]</code></pre><p>Make <code>name</code> the node a run starts at. Without it a graph of exactly one node starts there, and anything larger is refused.</p></div>
 <div class="member" id="moonstate-builder-join"><pre class="sig"><code>pub fn[S, U] Builder::join(Self[S, U], Array[String], String) -&gt; Self[S, U]</code></pre><p>Run <code>to</code> once every node in <code>from</code> has run in the same superstep, and not before: a join is a gate, not just an edge.</p></div>
@@ -152,6 +170,20 @@
 <div class="member" id="moonstate-builder-node"><pre class="sig"><code>pub fn[S, U] Builder::node(Self[S, U], String, async (S, Run) -&gt; Array[Step[S, U]], retry? : Retry) -&gt; Self[S, U]</code></pre><p>Add node <code>name</code>. <code>run</code> gets the state and a <code>Run</code> handle and returns the steps it wants applied; <code>retry</code> gives it more than one try.</p></div>
 <div class="member" id="moonstate-builder-routed"><pre class="sig"><code>pub fn[S, U] Builder::routed(Self[S, U], String) -&gt; Self[S, U]</code></pre><p>Declare that <code>name</code> is entered at run time — by a <code>Goto</code>, a <code>Send</code> or a route — rather than by an edge. Without this the compile-time reachability check has no way to tell such a node from dead code, and refuses the graph.</p></div>
 <div class="member" id="moonstate-builder-subgraph"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson, V : @json.ToJson + @json.FromJson, S, U] Builder::subgraph(Self[S, U], String, Graph[T, V], enter~ : (S) -&gt; T, leave~ : (T) -&gt; U) -&gt; Self[S, U]</code></pre></div>
+</article>
+<article id="moonstate-cachepolicy"><h3><span class="kind">struct</span> CachePolicy</h3>
+<p>Deterministic node result cache policy with optional TTL in milliseconds.</p>
+<pre class="sig"><code>pub struct CachePolicy[K, V] {
+  ttl_ms : Int64
+  entries : Map[K, (V, Int64)]
+  mut hits : Int32
+  mut misses : Int32
+}</code></pre>
+<div class="member" id="moonstate-cachepolicy-clear"><pre class="sig"><code>pub fn[K, V] CachePolicy::clear(Self[K, V]) -&gt; Unit</code></pre><p>Remove all cached entries and reset counters.</p></div>
+<div class="member" id="moonstate-cachepolicy-get_or_compute"><pre class="sig"><code>pub fn[K : Eq + Hash, V] CachePolicy::get_or_compute(Self[K, V], K, Int64, () -&gt; V) -&gt; V</code></pre><p>Lookup <code>key</code> at timestamp <code>now_ms</code>, computing and caching via <code>compute</code> on a miss or expiry.</p></div>
+<div class="member" id="moonstate-cachepolicy-hits"><pre class="sig"><code>pub fn[K, V] CachePolicy::hits(Self[K, V]) -&gt; Int32</code></pre><p>Total cache hits recorded so far.</p></div>
+<div class="member" id="moonstate-cachepolicy-misses"><pre class="sig"><code>pub fn[K, V] CachePolicy::misses(Self[K, V]) -&gt; Int32</code></pre><p>Total cache misses recorded so far.</p></div>
+<div class="member" id="moonstate-cachepolicy-new"><pre class="sig"><code>pub fn[K : Eq + Hash, V] CachePolicy::new(ttl_ms? : Int64) -&gt; Self[K, V]</code></pre><p>Create a [<code>CachePolicy</code>]; <code>ttl_ms &lt;= 0</code> means entries never expire.</p></div>
 </article>
 <article id="moonstate-checkpoint"><h3><span class="kind">struct</span> Checkpoint</h3>
 <p>One durable point in a thread&#x27;s run: the state after <code>step</code> supersteps, the tasks the next superstep will run, and the writes already collected for them. A <code>Saver</code> stores these verbatim; the engine is the only thing that reads the state back into its own type.</p>
@@ -172,6 +204,16 @@
 <div class="member" id="moonstate-checkpoint-encode_binary"><pre class="sig"><code>pub fn Checkpoint::encode_binary(Self) -&gt; Bytes raise GraphError</code></pre><p>Encode a checkpoint into a <code>moonfory</code> binary frame.</p></div>
 <div class="member" id="moonstate-checkpoint-from_json"><pre class="sig"><code>pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
 <div class="member" id="moonstate-checkpoint-to_json"><pre class="sig"><code>pub fn Checkpoint::to_json(Self) -&gt; @json.Json</code></pre></div>
+</article>
+<article id="moonstate-codec"><h3><span class="kind">struct</span> Codec</h3>
+<p>Open serialization adapter decoupling state graphs from JSON-only storage.</p>
+<pre class="sig"><code>pub struct Codec[T] {
+  encode_fn : (T) -&gt; Payload raise GraphError
+  decode_fn : (Payload) -&gt; T raise GraphError
+}</code></pre>
+<div class="member" id="moonstate-codec-decode"><pre class="sig"><code>pub fn[T] Codec::decode(Self[T], Payload) -&gt; T raise GraphError</code></pre><p>Decode a typed value from a [<code>Payload</code>].</p></div>
+<div class="member" id="moonstate-codec-encode"><pre class="sig"><code>pub fn[T] Codec::encode(Self[T], T) -&gt; Payload raise GraphError</code></pre><p>Encode a typed value into a [<code>Payload</code>].</p></div>
+<div class="member" id="moonstate-codec-new"><pre class="sig"><code>pub fn[T] Codec::new(encode~ : (T) -&gt; Payload raise GraphError, decode~ : (Payload) -&gt; T raise GraphError) -&gt; Self[T]</code></pre><p>Construct a custom [<code>Codec</code>] from encode and decode closures.</p></div>
 </article>
 <article id="moonstate-command"><h3><span class="kind">struct</span> Command</h3>
 <p>Combined node return value bundling an optional state update, next node jump, and fan-out sends into one value that lowers to <code>Array[Step[S, U]]</code>.</p>
@@ -210,6 +252,16 @@
   encode : (I) -&gt; @json.Json
   decode : (@json.Json) -&gt; O raise GraphError
 }</code></pre>
+</article>
+<article id="moonstate-ephemeral"><h3><span class="kind">struct</span> Ephemeral</h3>
+<p>Ephemeral channel: holds a value only for the duration of one superstep.</p>
+<pre class="sig"><code>pub struct Ephemeral[T] {
+  mut value : T?
+}</code></pre>
+<div class="member" id="moonstate-ephemeral-finish_step"><pre class="sig"><code>pub fn[T] Ephemeral::finish_step(Self[T]) -&gt; Unit</code></pre><p>Clear the channel at the end of the superstep.</p></div>
+<div class="member" id="moonstate-ephemeral-get"><pre class="sig"><code>pub fn[T] Ephemeral::get(Self[T]) -&gt; T?</code></pre><p>Read the current ephemeral value.</p></div>
+<div class="member" id="moonstate-ephemeral-new"><pre class="sig"><code>pub fn[T] Ephemeral::new() -&gt; Self[T]</code></pre><p>Create an empty [<code>Ephemeral</code>] channel.</p></div>
+<div class="member" id="moonstate-ephemeral-set"><pre class="sig"><code>pub fn[T] Ephemeral::set(Self[T], T) -&gt; Unit</code></pre><p>Set the ephemeral value for the current superstep.</p></div>
 </article>
 <article id="moonstate-event"><h3><span class="kind">enum</span> Event</h3>
 <p>What a run reports while it happens. The stream modes of a graph engine are one type here: the caller takes the variants it needs and ignores the rest.</p>
@@ -259,6 +311,17 @@
   value : @json.Json
 }</code></pre>
 </article>
+<article id="moonstate-lastvalue"><h3><span class="kind">struct</span> LastValue</h3>
+<p>Single-writer state channel: rejects concurrent writes within the same superstep so conflicting parallel branches fail deterministically.</p>
+<pre class="sig"><code>pub struct LastValue[T] {
+  mut current : T?
+  mut step_writes : Int32
+}</code></pre>
+<div class="member" id="moonstate-lastvalue-finish_step"><pre class="sig"><code>pub fn[T] LastValue::finish_step(Self[T]) -&gt; Unit</code></pre><p>Reset the per-superstep write counter at superstep boundary.</p></div>
+<div class="member" id="moonstate-lastvalue-get"><pre class="sig"><code>pub fn[T] LastValue::get(Self[T]) -&gt; T?</code></pre><p>Read the current channel value, if any.</p></div>
+<div class="member" id="moonstate-lastvalue-new"><pre class="sig"><code>pub fn[T] LastValue::new(initial? : T) -&gt; Self[T]</code></pre><p>Create an empty [<code>LastValue</code>] channel.</p></div>
+<div class="member" id="moonstate-lastvalue-write"><pre class="sig"><code>pub fn[T] LastValue::write(Self[T], T) -&gt; Unit raise GraphError</code></pre><p>Write a value during the current superstep; raises <code>NodeFailed</code> on a second write before [<code>LastValue::finish_step</code>] is called.</p></div>
+</article>
 <article id="moonstate-memorysaver"><h3><span class="kind">struct</span> MemorySaver</h3>
 <p>A saver that keeps everything in memory: enough for a run that has to survive a failed node, not the process it runs in.</p>
 <pre class="sig"><code>pub struct MemorySaver {
@@ -273,6 +336,16 @@
   items : Map[String, Item]
 }</code></pre>
 <div class="member" id="moonstate-memorystore-new"><pre class="sig"><code>pub fn MemoryStore::new() -&gt; Self</code></pre></div>
+</article>
+<article id="moonstate-payload"><h3><span class="kind">enum</span> Payload</h3>
+<p>Four-state polymorphic checkpoint payload: avoids forcing large binary or in-process tensor states through JSON text encoding.</p>
+<pre class="sig"><code>pub(all) enum Payload {
+  InMemory(String)
+  RawBytes(Bytes)
+  Fory(Bytes)
+  Json(@json.Json)
+}</code></pre>
+<dl class="fields"><dt><code>InMemory</code></dt><dd><p>Opaque in-process slot key (zero serialization overhead).</p></dd><dt><code>RawBytes</code></dt><dd><p>Raw binary bytes.</p></dd><dt><code>Fory</code></dt><dd><p><code>moonfory</code> binary-encoded frame.</p></dd><dt><code>Json</code></dt><dd><p>Canonical JSON value (compatible with legacy checkpoints).</p></dd></dl>
 </article>
 <article id="moonstate-pending"><h3><span class="kind">struct</span> Pending</h3>
 <p>A node queued for a superstep, as a checkpoint records it. <code>input</code> is the state the node is handed: absent means the state as merged at that point, present means a <code>Send</code> gave it its own.</p>
@@ -374,6 +447,17 @@
 <div class="member" id="moonstate-taskwrite-from_json"><pre class="sig"><code>pub fn TaskWrite::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
 <div class="member" id="moonstate-taskwrite-to_json"><pre class="sig"><code>pub fn TaskWrite::to_json(Self) -&gt; @json.Json</code></pre></div>
 </article>
+<article id="moonstate-topic"><h3><span class="kind">struct</span> Topic</h3>
+<p>Publish-subscribe topic channel: accumulates emitted items, optionally clearing after every superstep.</p>
+<pre class="sig"><code>pub struct Topic[T] {
+  items : Array[T]
+  accumulate : Bool
+}</code></pre>
+<div class="member" id="moonstate-topic-finish_step"><pre class="sig"><code>pub fn[T] Topic::finish_step(Self[T]) -&gt; Unit</code></pre><p>End the superstep, clearing items if <code>accumulate</code> is <code>false</code>.</p></div>
+<div class="member" id="moonstate-topic-items"><pre class="sig"><code>pub fn[T] Topic::items(Self[T]) -&gt; Array[T]</code></pre><p>Read current items in publish order.</p></div>
+<div class="member" id="moonstate-topic-new"><pre class="sig"><code>pub fn[T] Topic::new(accumulate? : Bool) -&gt; Self[T]</code></pre><p>Create a [<code>Topic</code>] channel.</p></div>
+<div class="member" id="moonstate-topic-publish"><pre class="sig"><code>pub fn[T] Topic::publish(Self[T], T) -&gt; Unit</code></pre><p>Publish an item to the topic.</p></div>
+</article>
 <article id="moonstate-work"><h3><span class="kind">struct</span> Work</h3>
 <p>One node&#x27;s turn to run, as the executor sees it. <code>input</code> is a function so the state is encoded only when it actually crosses a process boundary; <code>run</code> is what an in-process executor calls, and what an executor that ships the task elsewhere ignores — it finds the node by <code>graph</code> and <code>node</code> on the far side.</p>
 <pre class="sig"><code>pub(all) struct Work {
@@ -414,7 +498,10 @@
 <dl class="fields"><dt><code>async</code></dt><dd><p>Items under <code>space</code> (or below it), newest first. <code>query</code> is matched against the item&#x27;s text, <code>filter</code> against its top-level object fields.</p></dd></dl>
 </article>
 <h3 id="moonstate-functions">Functions</h3>
+<div class="member" id="moonstate-bytes_codec"><pre class="sig"><code>pub fn bytes_codec() -&gt; Codec[Bytes]</code></pre><p>Raw <code>Bytes</code> pass-through codec.</p></div>
 <div class="member" id="moonstate-entrypoint"><pre class="sig"><code>pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, Context) -&gt; O, saver? : &amp;Saver, store? : &amp;Store, executor? : &amp;Executor, limit? : Int32) -&gt; Entrypoint[I, O] raise Refused</code></pre><p>Wrap <code>body</code> as a graph with one node. The body may call tasks; each call is recorded, and a resumed run replays the body from the start and reuses the results. The body itself has to be deterministic apart from those calls — replaying it is how the run gets back to where it stopped.</p></div>
+<div class="member" id="moonstate-fory_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -&gt; Codec[T]</code></pre><p>Binary <code>moonfory</code> codec for compact cross-process checkpoint storage.</p></div>
+<div class="member" id="moonstate-json_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] json_codec() -&gt; Codec[T]</code></pre><p>Default JSON codec bridging any <code>ToJson</code>/<code>FromJson</code> type to <code>Payload::Json</code>.</p></div>
 <div class="member" id="moonstate-task"><pre class="sig"><code>pub fn[I, O] task(String, async (I) -&gt; O, retry? : Retry) -&gt; Task[I, O]</code></pre></div>
 <h3 id="moonstate-values">Values</h3>
 <div class="member" id="moonstate-default_limit"><pre class="sig"><code>pub let default_limit : Int32</code></pre><p>How many supersteps a run may take before it is stopped. This is the bound a graph made of cycles relies on; it is LangGraph 1.2&#x27;s default recursion limit of 25 (<code>libs/langgraph/langgraph/constants.py</code>), kept the same so a graph ported from there needs no new number.</p></div>
