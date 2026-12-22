@@ -75,10 +75,13 @@ pub fn fork_prefix_immutable(
 ///|
 pub fn send_fanout_covered(
   total : Int32,
-  done : Int32,
+  completed : Int32,
 ) -> Bool where {
-  proof_require: total >= 0 && done >= 0 && done <= total && total <= 100000,
-  proof_ensure: res => res == (done == total),
+  proof_require: total >= 0 &&
+  completed >= 0 &&
+  completed <= total &&
+  total <= 100000,
+  proof_ensure: res => res == (completed == total),
 } {
-  done == total
+  completed == total
 }
