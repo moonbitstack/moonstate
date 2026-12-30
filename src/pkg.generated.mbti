@@ -15,11 +15,17 @@ pub fn bytes_codec() -> Codec[Bytes]
 
 pub let default_limit : Int32
 
+pub let default_limits : CheckpointLimits
+
+pub fn[S : @json.ToJson] diff_snapshots(Snapshot[S], Snapshot[S]) -> SnapshotDiff
+
 pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, Context) -> O, saver? : &Saver, store? : &Store, executor? : &Executor, limit? : Int32) -> Entrypoint[I, O] raise Refused
 
 pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -> Codec[T]
 
 pub let inline : &Executor
+
+pub fn[Req : @json.ToJson, S, U] interrupt_step(id~ : String, Req) -> Step[S, U]
 
 pub fn[T : @json.ToJson + @json.FromJson] json_codec() -> Codec[T]
 
@@ -39,6 +45,7 @@ pub(all) suberror GraphError {
   Cancelled(thread~ : String)
   Backend(reason~ : String)
 }
+pub impl @moonward.ErrorClassified for GraphError
 
 pub(all) suberror Refused {
   NoNodes
@@ -47,8 +54,10 @@ pub(all) suberror Refused {
   DuplicateNode(node~ : String)
   DanglingEdge(from~ : String, to~ : String)
   Unreachable(node~ : String)
+  DeadEndCycle(nodes~ : Array[String])
   NoExit
 }
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
 pub struct BinOp[T] {
@@ -71,7 +80,7 @@ pub struct Builder[S, U] {
   duplicates : Array[String]
 }
 pub fn[S, U] Builder::branch(Self[S, U], String, async (S) -> Array[String]) -> Self[S, U]
-pub fn[S, U] Builder::compile(Self[S, U], String, saver? : &Saver, store? : &Store, executor? : &Executor, limit? : Int32) -> Graph[S, U] raise Refused
+pub fn[S, U] Builder::compile(Self[S, U], String, saver? : &Saver, store? : &Store, executor? : &Executor, limit? : Int32, clock? : () -> Int64) -> Graph[S, U] raise Refused
 pub fn[S, U] Builder::dead_end_cycles(Self[S, U]) -> Array[String]
 pub fn[S, U] Builder::edge(Self[S, U], String, String) -> Self[S, U]
 pub fn[S, U] Builder::entry(Self[S, U], String) -> Self[S, U]
@@ -79,7 +88,7 @@ pub fn[S, U] Builder::join(Self[S, U], Array[String], String) -> Self[S, U]
 pub fn[S, U] Builder::new(merge~ : (S, U) -> S, initial~ : S) -> Self[S, U]
 pub fn[S, U] Builder::node(Self[S, U], String, async (S, Run) -> Array[Step[S, U]], retry? : Retry) -> Self[S, U]
 pub fn[S, U] Builder::routed(Self[S, U], String) -> Self[S, U]
-pub fn[T : @json.ToJson + @json.FromJson, V : @json.ToJson + @json.FromJson, S, U] Builder::subgraph(Self[S, U], String, Graph[T, V], enter~ : (S) -> T, leave~ : (T) -> U) -> Self[S, U]
+pub fn[T : @json.ToJson + @json.FromJson, V : @json.ToJson + @json.FromJson, S, U] Builder::subgraph(Self[S, U], String, Graph[T, V], enter~ : (S) -> T, leave~ : (T) -> U, scope? : SubgraphScope) -> Self[S, U]
 
 pub struct CachePolicy[K, V] {
   ttl_ms : Int64
@@ -111,6 +120,12 @@ pub fn Checkpoint::encode_binary(Self) -> Bytes raise GraphError
 pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Checkpoint::to_json(Self) -> @json.Json
 
+pub(all) struct CheckpointLimits {
+  max_payload_bytes : Int64
+  claim_check_threshold_bytes : Int64
+}
+pub fn CheckpointLimits::check_payload(Self, Payload) -> Unit raise GraphError
+
 pub struct Codec[T] {
   encode_fn : (T) -> Payload raise GraphError
   decode_fn : (Payload) -> T raise GraphError
@@ -137,6 +152,14 @@ pub struct Context {
 }
 pub fn Context::index(Self) -> Int32
 pub fn Context::run(Self) -> Run
+
+pub(all) enum Decision[T] {
+  Approve
+  Edit(T)
+  Reject(reason~ : String)
+}
+pub fn[T : @json.FromJson] Decision::from_json(@json.Json) -> Self[T] raise GraphError
+pub fn[T : @json.ToJson] Decision::to_json(Self[T]) -> @json.Json
 
 pub(all) struct Done {
   values : Array[@json.Json]?
@@ -188,17 +211,25 @@ pub struct Graph[S, U] {
   store : &Store?
   executor : &Executor
   limit : Int32
+  clock : () -> Int64
 }
 pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::fork(Self[S, U], from_thread~ : String, checkpoint_id~ : String, to_thread~ : String, patch? : U) -> Snapshot[S] raise GraphError
 pub async fn[S : @json.FromJson, U] Graph::history(Self[S, U], String) -> Array[Snapshot[S]] raise GraphError
 pub fn[S, U] Graph::limit(Self[S, U]) -> Int32
 pub fn[S, U] Graph::name(Self[S, U]) -> String
+pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::replay_from(Self[S, U], thread~ : String, checkpoint_id~ : String, to_thread? : String, patch? : U, as_node? : String, stop_before? : Array[String]) -> Snapshot[S] raise GraphError
+pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::resume_many(Self[S, U], String, Map[String, @json.Json]) -> S raise GraphError
 pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::resume_stream(Self[S, U], String, @json.Json, async (Event[S, U]) -> Unit) -> S raise GraphError
 pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::resume_with(Self[S, U], String, @json.Json) -> S raise GraphError
 pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::run(Self[S, U], U, thread? : String) -> S raise GraphError
 pub async fn[S : @json.FromJson, U] Graph::state(Self[S, U], String) -> Snapshot[S]? raise GraphError
 pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::stream(Self[S, U], U, async (Event[S, U]) -> Unit, thread? : String) -> S raise GraphError
 pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::update(Self[S, U], String, U, as_node? : String) -> Unit raise GraphError
+
+pub(all) struct InterruptReq[Req] {
+  id : String
+  payload : Req
+}
 
 pub(all) struct Item {
   space : Array[String]
@@ -244,7 +275,10 @@ pub(all) enum Payload {
   RawBytes(Bytes)
   Fory(Bytes)
   Json(@json.Json)
+  ClaimCheck(uri~ : String, digest~ : String, bytes~ : Int64)
 }
+pub fn Payload::byte_size(Self) -> Int64
+pub fn Payload::is_claim_check(Self) -> Bool
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Pending {
@@ -260,6 +294,7 @@ pub(all) struct Retry {
 }
 pub fn Retry::backoff(Self) -> @moonward.Backoff
 pub fn Retry::delay_for(Self, Int32) -> Int32
+pub fn Retry::should_retry(Self, Error, Int32) -> Bool
 
 pub struct Run {
   thread : String
@@ -276,6 +311,7 @@ pub fn Run::answer(Self) -> @json.Json?
 pub fn Run::bind_cancel_token(Self, @moonsync.CancelToken) -> Unit
 pub fn Run::cancel(Self) -> Unit
 pub fn Run::checkpoint(Self) -> String
+pub fn[Res : @json.FromJson] Run::decision(Self) -> Decision[Res]? raise GraphError
 pub fn Run::emit(Self, @json.Json) -> Unit
 pub fn Run::is_cancelled(Self) -> Bool
 pub fn Run::saver(Self) -> &Saver?
@@ -283,6 +319,17 @@ pub fn Run::step(Self) -> Int32
 pub fn Run::store(Self) -> &Store?
 pub fn Run::thread(Self) -> String
 pub fn Run::writes(Self) -> Array[TaskWrite]
+
+pub(all) struct RunConfig {
+  recursion_limit : Int32
+  max_concurrency : Int32
+  step_timeout_ms : Int64
+  limits : CheckpointLimits
+  interrupt_before : Array[String]
+  interrupt_after : Array[String]
+}
+pub fn RunConfig::merge(Self, Self) -> Self
+pub fn RunConfig::preset() -> Self
 
 pub(all) struct Snapshot[S] {
   thread : String
@@ -295,6 +342,14 @@ pub(all) struct Snapshot[S] {
   created_at : Int64
 }
 
+pub(all) struct SnapshotDiff {
+  left_id : String
+  right_id : String
+  step_delta : Int32
+  state_changed : Bool
+  next_changed : Bool
+}
+
 pub(all) enum Step[S, U] {
   Write(U)
   Goto(String)
@@ -303,6 +358,12 @@ pub(all) enum Step[S, U] {
 }
 pub fn[S : @json.FromJson, U : @json.FromJson] Step::decode(@json.Json) -> Self[S, U] raise GraphError
 pub fn[S : @json.ToJson, U : @json.ToJson] Step::encode(Self[S, U]) -> @json.Json
+
+pub(all) enum SubgraphScope {
+  Stateless
+  PerInvocation
+  PerThread
+}
 
 pub struct SuperstepSync {
   barrier : @lock.Barrier

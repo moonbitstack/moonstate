@@ -8,6 +8,7 @@ pub(all) suberror Refused {
   DuplicateNode(node~ : String)
   DanglingEdge(from~ : String, to~ : String)
   Unreachable(node~ : String)
+  DeadEndCycle(nodes~ : Array[String])
   NoExit
 }
 
@@ -60,6 +61,8 @@ fn error_text(error : Error) -> String {
     Refused::DanglingEdge(from~, to~) =>
       "the edge " + from + " -> " + to + " names a node that is not defined"
     Refused::Unreachable(node~) => "no path reaches the node: " + node
+    Refused::DeadEndCycle(nodes~) =>
+      "dead-end cycle with no path to exit: " + nodes.join(", ")
     Refused::NoExit => "no node ends the graph"
     GraphError::StepLimit(limit~) =>
       "the run took " + limit.to_string() + " supersteps without ending"
@@ -77,5 +80,27 @@ fn error_text(error : Error) -> String {
     GraphError::Backend(reason~) => reason
     Failure::Failure(message) => message
     _ => error.to_string()
+  }
+}
+
+///|
+/// Classify structural compile refusals as `@moonward.ErrorClass::Refused`.
+pub impl @moonward.ErrorClassified for Refused with fn error_class(_self) {
+  @moonward.ErrorClass::Refused
+}
+
+///|
+/// Classify runtime graph errors into `@moonward.ErrorClass` for retry/circuit policies.
+pub impl @moonward.ErrorClassified for GraphError with fn error_class(self) {
+  match self {
+    GraphError::NotInterrupted(..)
+    | GraphError::MissingThread(..)
+    | GraphError::MissingNode(..) => @moonward.ErrorClass::Refused
+    GraphError::StepLimit(..) => @moonward.ErrorClass::Exceeded
+    GraphError::Interrupted(..) => @moonward.ErrorClass::Refused
+    GraphError::Cancelled(..) => @moonward.ErrorClass::Refused
+    GraphError::NodeFailed(..)
+    | GraphError::Unreadable(..)
+    | GraphError::Backend(..) => @moonward.ErrorClass::Broken
   }
 }

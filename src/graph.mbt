@@ -23,6 +23,7 @@ pub struct Graph[S, U] {
   store : &Store?
   executor : &Executor
   limit : Int32
+  clock : () -> Int64
 }
 
 ///|
@@ -217,6 +218,10 @@ fn[S, U] Builder::check(self : Builder[S, U]) -> Unit raise Refused {
   if !ends {
     raise Refused::NoExit
   }
+  let trapped = self.dead_end_cycles()
+  if trapped.length() > 0 {
+    raise Refused::DeadEndCycle(nodes=trapped)
+  }
 }
 
 ///|
@@ -236,6 +241,7 @@ pub fn[S, U] Builder::compile(
   store? : &Store,
   executor? : &Executor,
   limit? : Int32,
+  clock? : () -> Int64,
 ) -> Graph[S, U] raise Refused {
   self.check()
   let entry = self.entry_name()
@@ -276,6 +282,10 @@ pub fn[S, U] Builder::compile(
     limit: match limit {
       Some(limit) => limit
       None => default_limit
+    },
+    clock: match clock {
+      Some(c) => c
+      None => fn() { @env.now().reinterpret_as_int64() }
     },
   }
 }

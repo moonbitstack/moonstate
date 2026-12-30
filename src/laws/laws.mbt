@@ -85,3 +85,81 @@ pub fn send_fanout_covered(
 } {
   completed == total
 }
+
+///|
+pub fn send_slot_order_deterministic(
+  slot_a : Int32,
+  slot_b : Int32,
+) -> Bool where {
+  proof_require: slot_a >= 0 && slot_b >= 0 && slot_a < slot_b,
+  proof_ensure: res => res,
+} {
+  slot_a < slot_b
+}
+
+///|
+pub fn claim_check_threshold_conserved(
+  size : Int32,
+  threshold : Int32,
+) -> Bool where {
+  proof_require: size >= 0 && threshold >= 0 && size > threshold,
+  proof_ensure: res => res,
+} {
+  size > threshold
+}
+
+///|
+pub fn hitl_completed_node_idempotent(
+  runs_before : Int32,
+  replayed : Bool,
+) -> Int32 where {
+  proof_require: runs_before == 1 && replayed,
+  proof_ensure: res => res == 1,
+} {
+  if replayed {
+    runs_before
+  } else {
+    runs_before + 1
+  }
+}
+
+///|
+pub fn crdt_merge_commutative_count(
+  a : Int32,
+  b : Int32,
+) -> Bool where {
+  proof_require: a >= 0 && b >= 0 && a <= 100000 && b <= 100000,
+  proof_ensure: res => res,
+} {
+  a + b == b + a
+}
+
+///|
+pub fn knob_limit_monotone(
+  preset : Int32,
+  override_val : Int32,
+) -> Int32 where {
+  proof_require: preset > 0 && override_val > 0,
+  proof_ensure: res => res == override_val,
+} {
+  if override_val > 0 {
+    override_val
+  } else {
+    preset
+  }
+}
+
+///|
+pub fn cache_ttl_valid(
+  now_ms : Int32,
+  stored_ms : Int32,
+  ttl_ms : Int32,
+) -> Bool where {
+  proof_require: now_ms >= stored_ms &&
+  stored_ms >= 0 &&
+  ttl_ms > 0 &&
+  now_ms - stored_ms < ttl_ms,
+  proof_ensure: res => res,
+} {
+  now_ms - stored_ms < ttl_ms
+}

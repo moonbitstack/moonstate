@@ -1,6 +1,7 @@
 ///|
 /// Four-state polymorphic checkpoint payload: avoids forcing large binary or
-/// in-process tensor states through JSON text encoding.
+/// in-process tensor states through JSON text encoding, and supports offloading
+/// oversized values to an external URI via `ClaimCheck`.
 pub(all) enum Payload {
   /// Opaque in-process slot key (zero serialization overhead).
   InMemory(String)
@@ -10,6 +11,28 @@ pub(all) enum Payload {
   Fory(Bytes)
   /// Canonical JSON value (compatible with legacy checkpoints).
   Json(Json)
+  /// External large-object reference with integrity digest and byte length.
+  ClaimCheck(uri~ : String, digest~ : String, bytes~ : Int64)
+}
+
+///|
+/// Return the approximate byte size of this [`Payload`].
+pub fn Payload::byte_size(self : Payload) -> Int64 {
+  match self {
+    InMemory(_) => 0L
+    RawBytes(b) | Fory(b) => b.length().to_int64()
+    Json(j) => @moonjson.dumps(j).length().to_int64()
+    ClaimCheck(bytes~, ..) => bytes
+  }
+}
+
+///|
+/// Return `true` when this [`Payload`] is an offloaded `ClaimCheck` reference.
+pub fn Payload::is_claim_check(self : Payload) -> Bool {
+  match self {
+    ClaimCheck(..) => true
+    _ => false
+  }
 }
 
 ///|
@@ -97,16 +120,16 @@ pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -> Codec[T] {
                 reason="fory json: " + err.to_string(),
               )
           }
-        Payload::InMemory(_) =>
+        Payload::InMemory(_) | Payload::ClaimCheck(..) =>
           raise GraphError::Unreadable(
-            reason="fory codec cannot decode InMemory",
+            reason="fory codec cannot decode InMemory or ClaimCheck",
           )
       }
       let text : String = @moonfory.loads(bytes) catch {
         err =>
           raise GraphError::Unreadable(reason="fory decode: " + err.to_string())
       }
-      let j = @moonjson.loads(text, @moonjson.strict) catch {
+      let j = @moonjson.loads(text, flavor=@moonjson.strict) catch {
         _ => raise GraphError::Unreadable(reason="fory json: malformed")
       }
       @json.from_json(j) catch {

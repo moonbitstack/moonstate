@@ -15,7 +15,6 @@ keywords = [
   "postgres",
   "mysql",
   "integration",
-  "moonbit",
 ]
 
 description = "The same checkpoint scenarios run against the in-memory saver and the three SQL backends, to show they answer alike."

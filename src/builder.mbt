@@ -113,6 +113,17 @@ pub fn[S, U] Builder::entry(
 }
 
 ///|
+/// Checkpoint namespace isolation scope for a nested subgraph node.
+pub(all) enum SubgraphScope {
+  /// Fresh checkpoint namespace on every invocation.
+  Stateless
+  /// Stable namespace within one parent invocation (scoped by parent checkpoint).
+  PerInvocation
+  /// Persistent namespace shared across turns of the same parent thread.
+  PerThread
+}
+
+///|
 /// Run a whole compiled graph as one node of this one: `enter` reads the child's
 /// input out of the parent's state, `leave` folds the child's result back into
 /// the parent's update.
@@ -127,9 +138,21 @@ pub fn[
   graph : Graph[T, V],
   enter~ : (S) -> T,
   leave~ : (T) -> U,
+  scope~ : SubgraphScope = PerInvocation,
 ) -> Builder[S, U] {
   let run = async fn(state : S, run : Run) -> Array[Step[S, U]] {
-    let thread = run.thread() + "|" + name + "@" + run.checkpoint()
+    let thread = match scope {
+      Stateless =>
+        run.thread() +
+        "|" +
+        name +
+        "@" +
+        run.checkpoint() +
+        "#" +
+        run.step().to_string()
+      PerInvocation => run.thread() + "|" + name + "@" + run.checkpoint()
+      PerThread => run.thread() + "|" + name
+    }
     let out = graph.run_nested(enter(state), thread, run.saver())
     [Write(leave(out))]
   }

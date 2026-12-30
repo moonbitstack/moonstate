@@ -14,7 +14,7 @@ test "checkpoint state survives the JSON text round trip" {
     "ready": Json(true),
   }
   let text = @moonjson.dumps(state)
-  assert_eq(@moonjson.loads(text, @moonjson.strict), state)
+  assert_eq(@moonjson.loads(text, flavor=@moonjson.strict), state)
   // The writer is compact: a column holds one line, not a pretty-printed blob.
   assert_false(text.contains("\n"))
 }

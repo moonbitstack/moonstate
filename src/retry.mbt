@@ -35,3 +35,31 @@ pub fn Retry::delay_for(self : Retry, attempt : Int32) -> Int32 {
     ms
   }
 }
+
+///|
+/// Return `true` when `error` should be retried (never retries `Refused`).
+pub fn Retry::should_retry(
+  self : Retry,
+  error : Error,
+  attempt : Int32,
+) -> Bool {
+  if attempt + 1 >= self.attempts {
+    return false
+  }
+  match error {
+    Refused::NoNodes
+    | Refused::NoEntry
+    | Refused::UnknownEntry(..)
+    | Refused::DuplicateNode(..)
+    | Refused::DanglingEdge(..)
+    | Refused::Unreachable(..)
+    | Refused::DeadEndCycle(..)
+    | Refused::NoExit => false
+    GraphError::NotInterrupted(..)
+    | GraphError::MissingThread(..)
+    | GraphError::MissingNode(..)
+    | GraphError::Interrupted(..)
+    | GraphError::Cancelled(..) => false
+    _ => true
+  }
+}

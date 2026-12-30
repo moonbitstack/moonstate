@@ -2,17 +2,29 @@
 package "moonbitstack/moonstate/laws"
 
 // Values
+pub fn cache_ttl_valid(Int32, Int32, Int32) -> Bool
+
 pub fn checkpoint_parent_chain_ordered(Int32) -> Int32
+
+pub fn claim_check_threshold_conserved(Int32, Int32) -> Bool
+
+pub fn crdt_merge_commutative_count(Int32, Int32) -> Bool
 
 pub fn fork_prefix_immutable(Int32, Int32) -> Int32
 
+pub fn hitl_completed_node_idempotent(Int32, Bool) -> Int32
+
 pub fn interrupt_blocks_commit(Bool, Bool) -> Bool
+
+pub fn knob_limit_monotone(Int32, Int32) -> Int32
 
 pub fn last_value_write_exclusive(Int32) -> Bool
 
 pub fn recursion_limit_halts(Int32, Int32, Bool) -> Bool
 
 pub fn send_fanout_covered(Int32, Int32) -> Bool
+
+pub fn send_slot_order_deterministic(Int32, Int32) -> Bool
 
 pub fn superstep_strictly_increasing(Int32) -> Int32
 

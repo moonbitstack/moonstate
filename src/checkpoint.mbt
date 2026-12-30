@@ -91,7 +91,7 @@ pub fn Checkpoint::decode_binary(
     error =>
       raise GraphError::Unreadable(reason="moonfory: " + error.to_string())
   }
-  let json = @moonjson.loads(payload, @moonjson.strict) catch {
+  let json = @moonjson.loads(payload, flavor=@moonjson.strict) catch {
     _ => raise GraphError::Unreadable(reason="checkpoint json: malformed")
   }
   @json.from_json(json) catch {

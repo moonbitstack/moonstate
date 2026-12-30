@@ -15,6 +15,7 @@ import {
 
 import {
   "moonbitlang/core/json",
+  "moonbitstack/moonward",
 } for "test"
 
 // Work around upstream moonc v1.0.0-rc1 + moonbitlang/async@0.22.11 wasm-gc scheduler global type mismatch.
@@ -35,6 +36,7 @@ options(
     "store_test.mbt": [ "native", "wasm", "js" ],
     "subgraph_test.mbt": [ "native", "wasm", "js" ],
     "support_test.mbt": [ "native", "wasm", "js" ],
+    "upgrade_test.mbt": [ "native", "wasm", "js" ],
     "vectors_data_test.mbt": [ "native", "wasm", "js" ],
   },
 )

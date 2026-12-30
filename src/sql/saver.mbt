@@ -109,7 +109,7 @@ fn optional_text(
 ///|
 fn json_of(row : @moondb.Row, column : Int32, name : String) -> Json raise {
   let text = text_of(row, column, name)
-  @moonjson.loads(text, @moonjson.strict) catch {
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
     error =>
       raise Failed::Unreadable(column=name, reason=Error::to_string(error))
   }
@@ -125,7 +125,7 @@ fn decode_checkpoint(row : @moondb.Row) -> @moonstate.Checkpoint raise {
   let interrupt = match optional_text(row, 7, "interrupt") {
     Some(text) =>
       Some(
-        @moonjson.loads(text, @moonjson.strict) catch {
+        @moonjson.loads(text, flavor=@moonjson.strict) catch {
           error =>
             raise Failed::Unreadable(
               column="interrupt",
