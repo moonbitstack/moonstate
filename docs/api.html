@@ -606,9 +606,9 @@
   names : Names
   statements : Statements
   lock : @async.Mutex
-  dialect : @moondb.Dialect
+  dialect : @spec.Dialect
 }</code></pre>
-<div class="member" id="sql-sqlsaver-dialect"><pre class="sig"><code>pub fn[T] SqlSaver::dialect(Self[T]) -&gt; @moondb.Dialect</code></pre><p>The dialect the driver reported, which is the one the statements were written for.</p></div>
+<div class="member" id="sql-sqlsaver-dialect"><pre class="sig"><code>pub fn[T] SqlSaver::dialect(Self[T]) -&gt; @spec.Dialect</code></pre><p>The dialect the driver reported, which is the one the statements were written for.</p></div>
 </article>
 <article id="sql-sqlstore"><h3><span class="kind">struct</span> SqlStore</h3>
 <p>Long-term memory in a SQL table: spaced keys, each holding one JSON value.  The store is meant to outlive a thread, so it shares the connection discipline with the saver: one connection, one mutex, one saver and one store per connection.</p>
@@ -617,12 +617,12 @@
   names : Names
   statements : Statements
   lock : @async.Mutex
-  dialect : @moondb.Dialect
+  dialect : @spec.Dialect
 }</code></pre>
 </article>
 <h3 id="sql-functions">Functions</h3>
-<div class="member" id="sql-saver"><pre class="sig"><code>pub fn[T : @moondb.AsyncDriver] saver(T, names? : Names, dialect? : @moondb.Dialect) -&gt; SqlSaver[T]</code></pre><p>A saver over <code>driver</code>, using the tables in <code>names</code>. Nothing is written until <code>setup</code> has run: a saver does not create tables behind the caller&#x27;s back, because a service account is often not allowed to.  ``<code>moonbit nocheck let saver = @sql.saver(connection) saver.setup() let graph = builder.compile(&quot;job&quot;, saver=saver) </code>`<code>  </code>dialect` overrides what the driver reports. A driver that numbers its parameters has to report its own dialect for this to be unnecessary; until it does, naming it here is the difference between one statement working and the first one being rejected by the server.</p></div>
-<div class="member" id="sql-store"><pre class="sig"><code>pub fn[T : @moondb.AsyncDriver] store(T, names? : Names, dialect? : @moondb.Dialect) -&gt; SqlStore[T]</code></pre><p>A store over <code>driver</code>, using the tables in <code>names</code>. <code>setup</code> on a saver of the same tables creates what this needs.  <code>dialect</code> overrides what the driver reports, the way <code>saver</code>&#x27;s does.</p></div>
+<div class="member" id="sql-saver"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] saver(T, names? : Names, dialect? : @spec.Dialect) -&gt; SqlSaver[T]</code></pre><p>A saver over <code>driver</code>, using the tables in <code>names</code>. Nothing is written until <code>setup</code> has run: a saver does not create tables behind the caller&#x27;s back, because a service account is often not allowed to.  ``<code>moonbit nocheck let saver = @sql.saver(connection) saver.setup() let graph = builder.compile(&quot;job&quot;, saver=saver) </code>`<code>  </code>dialect` overrides what the driver reports. A driver that numbers its parameters has to report its own dialect for this to be unnecessary; until it does, naming it here is the difference between one statement working and the first one being rejected by the server.</p></div>
+<div class="member" id="sql-store"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] store(T, names? : Names, dialect? : @spec.Dialect) -&gt; SqlStore[T]</code></pre><p>A store over <code>driver</code>, using the tables in <code>names</code>. <code>setup</code> on a saver of the same tables creates what this needs.  <code>dialect</code> overrides what the driver reports, the way <code>saver</code>&#x27;s does.</p></div>
 <h3 id="sql-values">Values</h3>
 <div class="member" id="sql-names"><pre class="sig"><code>pub let names : Names</code></pre><p>The names a saver and a store take when nothing else is asked for.</p></div>
 </section>

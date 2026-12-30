@@ -61,8 +61,8 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Store for SqlStore[T] with fn get(
   self.lock.acquire()
   defer self.lock.release()
   let rows = self.driver.query(self.statements.item_get, [
-    @moondb.Text(space_text(space)),
-    @moondb.Text(key),
+    @moondb.Value::Text(space_text(space)),
+    @moondb.Value::Text(key),
   ])
   match rows {
     [] => None
@@ -80,10 +80,10 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Store for SqlStore[T] with fn put(
   self.lock.acquire()
   defer self.lock.release()
   let _ = self.driver.execute(self.statements.item_put, [
-    @moondb.Text(space_text(space)),
-    @moondb.Text(key),
-    @moondb.Text(@moonjson.dumps(value)),
-    @moondb.Int64(@env.now().reinterpret_as_int64()),
+    @moondb.Value::Text(space_text(space)),
+    @moondb.Value::Text(key),
+    @moondb.Value::Text(@moonjson.dumps(value)),
+    @moondb.Value::Int64(@env.now().reinterpret_as_int64()),
   ])
 }
 
@@ -96,8 +96,8 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Store for SqlStore[T] with fn delet
   self.lock.acquire()
   defer self.lock.release()
   let _ = self.driver.execute(self.statements.item_delete, [
-    @moondb.Text(space_text(space)),
-    @moondb.Text(key),
+    @moondb.Value::Text(space_text(space)),
+    @moondb.Value::Text(key),
   ])
 }
 
@@ -115,8 +115,8 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Store for SqlStore[T] with fn searc
   let narrowed = query is Some(_)
   let sql = search_text(self.dialect, self.names, prefix, narrowed)
   let params = match query {
-    Some(text) => [@moondb.Text(prefix), @moondb.Text(text)]
-    None => [@moondb.Text(prefix)]
+    Some(text) => [@moondb.Value::Text(prefix), @moondb.Value::Text(text)]
+    None => [@moondb.Value::Text(prefix)]
   }
   let rows = self.driver.query(sql, params)
   let wanted = match limit {

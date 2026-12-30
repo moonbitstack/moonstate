@@ -79,10 +79,10 @@ async fn[T : @moondb.AsyncDriver] SqlSaver::drop(
   thread : String,
 ) -> Unit {
   let _ = self.driver.execute(self.statements.drop_writes, [
-    @moondb.Text(thread),
+    @moondb.Value::Text(thread),
   ])
   let _ = self.driver.execute(self.statements.drop_checkpoints, [
-    @moondb.Text(thread),
+    @moondb.Value::Text(thread),
   ])
 }
 
@@ -160,10 +160,11 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Saver for SqlSaver[T] with fn get(
   let rows = match id {
     Some(id) =>
       self.driver.query(self.statements.one, [
-        @moondb.Text(thread),
-        @moondb.Text(id),
+        @moondb.Value::Text(thread),
+        @moondb.Value::Text(id),
       ])
-    None => self.driver.query(self.statements.latest, [@moondb.Text(thread)])
+    None =>
+      self.driver.query(self.statements.latest, [@moondb.Value::Text(thread)])
   }
   match rows {
     [] => None
@@ -183,25 +184,25 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Saver for SqlSaver[T] with fn put(
   self.lock.acquire()
   defer self.lock.release()
   let _ = self.driver.execute(self.statements.put, [
-    @moondb.Text(checkpoint.thread),
-    @moondb.Text(checkpoint.id),
+    @moondb.Value::Text(checkpoint.thread),
+    @moondb.Value::Text(checkpoint.id),
     match checkpoint.parent {
-      Some(parent) => @moondb.Text(parent)
-      None => @moondb.Null
+      Some(parent) => @moondb.Value::Text(parent)
+      None => @moondb.Value::Null
     },
-    @moondb.Int64(checkpoint.seq.to_int64()),
-    @moondb.Int64(checkpoint.step.to_int64()),
-    @moondb.Text(@moonjson.dumps(checkpoint.state)),
-    @moondb.Text(
+    @moondb.Value::Int64(checkpoint.seq.to_int64()),
+    @moondb.Value::Int64(checkpoint.step.to_int64()),
+    @moondb.Value::Text(@moonjson.dumps(checkpoint.state)),
+    @moondb.Value::Text(
       @moonjson.dumps(
         Json::array(checkpoint.pending.map(pending => pending.to_json())),
       ),
     ),
     match checkpoint.interrupt {
-      Some(value) => @moondb.Text(@moonjson.dumps(value))
-      None => @moondb.Null
+      Some(value) => @moondb.Value::Text(@moonjson.dumps(value))
+      None => @moondb.Value::Null
     },
-    @moondb.Int64(checkpoint.created_at),
+    @moondb.Value::Int64(checkpoint.created_at),
   ])
 }
 
@@ -216,10 +217,10 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Saver for SqlSaver[T] with fn put_w
   self.lock.acquire()
   defer self.lock.release()
   let _ = self.driver.execute(self.statements.put_write, [
-    @moondb.Text(thread),
-    @moondb.Text(id),
-    @moondb.Text(task),
-    @moondb.Text(@moonjson.dumps(Json::array(values))),
+    @moondb.Value::Text(thread),
+    @moondb.Value::Text(id),
+    @moondb.Value::Text(task),
+    @moondb.Value::Text(@moonjson.dumps(Json::array(values))),
   ])
 }
 
@@ -234,8 +235,8 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Saver for SqlSaver[T] with fn list(
   defer self.lock.release()
   let sql = list_text(self.dialect, self.names, before is Some(_), limit)
   let params = match before {
-    Some(id) => [@moondb.Text(thread), @moondb.Text(id)]
-    None => [@moondb.Text(thread)]
+    Some(id) => [@moondb.Value::Text(thread), @moondb.Value::Text(id)]
+    None => [@moondb.Value::Text(thread)]
   }
   let rows = self.driver.query(sql, params)
   // The statement keeps the newest rows, which is the tail of the thread; the
@@ -269,8 +270,8 @@ async fn[T : @moondb.AsyncDriver] SqlSaver::stored_writes(
   id : String,
 ) -> Array[@moonstate.TaskWrite]? {
   let rows = self.driver.query(self.statements.writes, [
-    @moondb.Text(thread),
-    @moondb.Text(id),
+    @moondb.Value::Text(thread),
+    @moondb.Value::Text(id),
   ])
   if rows.length() == 0 {
     return None
