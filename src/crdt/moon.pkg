@@ -1,5 +1,6 @@
 import {
   "moonbitstack/moonstate",
+  "moonbitstack/moonjson",
   "moonbitstack/mooncrdt/spec" @crdtspec,
   "moonbitstack/mooncrdt/state" @crdtstate,
   "moonbitlang/core/json",

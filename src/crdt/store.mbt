@@ -122,7 +122,7 @@ pub impl @moonstate.Store for CrdtStore with fn search(
       continue
     }
     match query {
-      Some(q) => if !item.value.stringify().contains(q) { continue }
+      Some(q) => if !@moonjson.dumps(item.value).contains(q) { continue }
       None => ()
     }
     match filter {
