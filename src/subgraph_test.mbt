@@ -45,7 +45,7 @@ fn merge_bump(state : Tally, update : Bump) -> Tally {
 /// A child graph of one node that adds two to whatever it is given.
 fn child() -> @moonstate.Graph[Tally, Bump] {
   @moonstate.Builder::new(merge=merge_bump, initial={ hits: 0, })
-  .node("bump", (_state, _run) => [@moonstate.Write({ by: Some(2), })])
+  .node("bump", (_state, _run) => [@moonstate.Step::Write({ by: Some(2), })])
   .compile("child") catch {
     refused => abort("refused: " + (refused : Error).to_string())
   }

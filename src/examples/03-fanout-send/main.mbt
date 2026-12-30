@@ -42,14 +42,16 @@ async fn main {
     .node("fan", (state, _run) => {
       let steps : Array[@moonstate.Step[Report, Part]] = []
       for index = 0; index < 3; index = index + 1 {
-        steps.push(@moonstate.Send("shard", { parts: [], total: index + 1, }))
+        steps.push(
+          @moonstate.Step::Send("shard", { parts: [], total: index + 1, }),
+        )
       }
       let _ = state
       steps
     })
     .node("shard", (state, _run) => {
       [
-        @moonstate.Write({
+        @moonstate.Step::Write({
           parts: Some(["part " + state.total.to_string()]),
           total: Some(state.total),
         }),

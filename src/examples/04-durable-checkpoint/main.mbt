@@ -181,16 +181,16 @@ async fn main {
     .entry("plan")
     .node("plan", (_state, _run) => {
       println("plan ran")
-      [@moonstate.Write({ step: Some(1), log: Some(["plan"]), })]
+      [@moonstate.Step::Write({ step: Some(1), log: Some(["plan"]), })]
     })
     .node("work", (_state, _run) => {
       // Long enough to be interrupted, short enough to keep the example quick.
       @async.sleep(600)
       println("work ran")
-      [@moonstate.Write({ step: Some(2), log: Some(["work"]), })]
+      [@moonstate.Step::Write({ step: Some(2), log: Some(["work"]), })]
     })
     .node("report", (_state, _run) => {
-      [@moonstate.Write({ step: Some(3), log: Some(["report"]), })]
+      [@moonstate.Step::Write({ step: Some(3), log: Some(["report"]), })]
     })
     .edge("plan", "work")
     .edge("work", "report")

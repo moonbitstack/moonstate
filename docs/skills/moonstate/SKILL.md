@@ -59,10 +59,10 @@ async test "the graph runs" {
   let hello = @moonstate.Builder::new(merge=merge, initial={ n: 0, log: [] })
     .entry("seed")
     .node("seed", (_state, _run) => {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]) })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]) })]
     })
     .node("double", (state, _run) => {
-      [@moonstate.Write({ n: Some(state.n * 2), log: None })]
+      [@moonstate.Step::Write({ n: Some(state.n * 2), log: None })]
     })
     .edge("seed", "double")
     .compile("hello") catch { error => abort((error : Error).to_string()) }
@@ -81,7 +81,7 @@ async test "a thread outlives the call that started it" {
   let saver = @moonstate.MemorySaver::new()
   let durable = @moonstate.Builder::new(merge=merge, initial={ n: 0, log: [] })
     .entry("seed")
-    .node("seed", (_state, _run) => [@moonstate.Write({ n: Some(1), log: None })])
+    .node("seed", (_state, _run) => [@moonstate.Step::Write({ n: Some(1), log: None })])
     .compile("durable", saver=saver) catch { error => abort((error : Error).to_string()) }
   let _ = durable.run({ n: None, log: None }, thread="job") catch {
     error => abort((error : Error).to_string())
@@ -150,9 +150,9 @@ async test "the answer continues the thread" {
     .node("approve", (_state, run) => match run.answer() {
       Some(answer) => {
         let decided : Int32 = @json.from_json(answer)
-        [@moonstate.Write({ n: Some(decided), log: None })]
+        [@moonstate.Step::Write({ n: Some(decided), log: None })]
       }
-      None => [@moonstate.Interrupt({ "ask": "approve?" })]
+      None => [@moonstate.Step::Interrupt({ "ask": "approve?" })]
     })
     .compile("approval", saver=@moonstate.MemorySaver::new()) catch {
       error => abort((error : Error).to_string())
@@ -207,11 +207,11 @@ async test "four sends are one superstep" {
     .node("fan", (_state, _run) => {
       let steps : Array[@moonstate.Step[Score, Hit]] = []
       for shard = 0; shard < 4; shard = shard + 1 {
-        steps.push(@moonstate.Send("score", { hits: shard }))
+        steps.push(@moonstate.Step::Send("score", { hits: shard }))
       }
       steps
     })
-    .node("score", (state, _run) => [@moonstate.Write({ hits: state.hits + 1 })])
+    .node("score", (state, _run) => [@moonstate.Step::Write({ hits: state.hits + 1 })])
     .routed("score")
     .compile("fan") catch { error => abort((error : Error).to_string()) }
   let out = fan.run({ hits: 0 }) catch { error => abort((error : Error).to_string()) }
@@ -249,7 +249,7 @@ async test "a traced run has a span per node" {
   let executor = @otel.traced(@moonstate.inline, tracer~, now=clock)
   let graph = @moonstate.Builder::new(merge=merge, initial={ n: 0, log: [] })
     .entry("seed")
-    .node("seed", (_state, _run) => [@moonstate.Write({ n: Some(1), log: None })])
+    .node("seed", (_state, _run) => [@moonstate.Step::Write({ n: Some(1), log: None })])
     .compile("traced", executor=executor)
   let _ = graph.run({ n: None, log: None }) catch { error => abort((error : Error).to_string()) }
   assert_eq(spans.spans().map(span => span.name), ["seed", "superstep 0"])

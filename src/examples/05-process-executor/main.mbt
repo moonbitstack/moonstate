@@ -38,8 +38,8 @@ fn merge(state : Counter, patch : Patch) -> Counter {
 /// The node registry the child resolves a task against, by name.
 fn steps_for(node : String, state : Counter) -> Array[Json] {
   let steps : Array[@moonstate.Step[Counter, Patch]] = match node {
-    "double" => [@moonstate.Write({ n: Some(state.n * 2), })]
-    "increment" => [@moonstate.Write({ n: Some(state.n + 1), })]
+    "double" => [@moonstate.Step::Write({ n: Some(state.n * 2), })]
+    "increment" => [@moonstate.Step::Write({ n: Some(state.n + 1), })]
     _ => abort("no node named '" + node + "' in the child")
   }
   steps.map(step => step.encode())

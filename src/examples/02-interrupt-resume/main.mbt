@@ -41,19 +41,19 @@ async fn main {
   let graph = @moonstate.Builder::new(merge~, initial={ text: "", done: false, })
     .entry("draft")
     .node("draft", (_state, _run) => {
-      [@moonstate.Write({ text: Some("half written"), done: None, })]
+      [@moonstate.Step::Write({ text: Some("half written"), done: None, })]
     })
     .node("approve", (_state, run) => {
       match run.answer() {
         Some(answer) => {
           let approved : Bool = @json.from_json(answer) catch { _ => false }
-          [@moonstate.Write({ text: None, done: Some(approved), })]
+          [@moonstate.Step::Write({ text: None, done: Some(approved), })]
         }
-        None => [@moonstate.Interrupt({ "ask": "approve the draft?" })]
+        None => [@moonstate.Step::Interrupt({ "ask": "approve the draft?" })]
       }
     })
     .node("publish", (_state, _run) => {
-      [@moonstate.Write({ text: None, done: Some(true), })]
+      [@moonstate.Step::Write({ text: None, done: Some(true), })]
     })
     .edge("draft", "approve")
     .edge("approve", "publish")
@@ -65,7 +65,7 @@ async fn main {
     graph.run({ text: None, done: None, }, thread="review") |> ignore
     false
   } catch {
-    @moonstate.Interrupted(thread~, value~) => {
+    @moonstate.GraphError::Interrupted(thread~, value~) => {
       println("thread " + thread + " asks: " + value.stringify())
       true
     }

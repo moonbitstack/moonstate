@@ -55,9 +55,9 @@ test "Builder::dead_end_cycles detects trapped cycles and accepts exiting graphs
       initial=0,
       merge=(s, u) => s + u,
     )
-    .node("start", (_s, _r) => [@moonstate.Write(1)])
-    .node("a", (_s, _r) => [@moonstate.Write(1)])
-    .node("b", (_s, _r) => [@moonstate.Write(1)])
+    .node("start", (_s, _r) => [@moonstate.Step::Write(1)])
+    .node("a", (_s, _r) => [@moonstate.Step::Write(1)])
+    .node("b", (_s, _r) => [@moonstate.Step::Write(1)])
     .node("done", (_s, _r) => [])
     .edge("start", "done")
     .edge("start", "a")
@@ -69,8 +69,8 @@ test "Builder::dead_end_cycles detects trapped cycles and accepts exiting graphs
       initial=0,
       merge=(s, u) => s + u,
     )
-    .node("a", (_s, _r) => [@moonstate.Write(1)])
-    .node("b", (_s, _r) => [@moonstate.Write(1)])
+    .node("a", (_s, _r) => [@moonstate.Step::Write(1)])
+    .node("b", (_s, _r) => [@moonstate.Step::Write(1)])
     .edge("a", "b")
   assert_eq(b2.dead_end_cycles(), [])
 }

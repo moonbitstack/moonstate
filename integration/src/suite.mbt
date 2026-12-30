@@ -76,15 +76,15 @@ fn[S : @moonstate.Saver, T : @moonstate.Store] gate_graph(
   let builder = @moonstate.Builder::new(merge~, initial={ n: 0, log: [], })
     .entry("seed")
     .node("seed", (_state, _run) => {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]), })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]), })]
     })
     .node("gate", (_state, run) => {
       match run.answer() {
         Some(answer) => {
           let n : Int32 = @json.from_json(answer)
-          [@moonstate.Write({ n: Some(n), log: Some(["gate"]), })]
+          [@moonstate.Step::Write({ n: Some(n), log: Some(["gate"]), })]
         }
-        None => [@moonstate.Interrupt({ "ask": "approve?" })]
+        None => [@moonstate.Step::Interrupt({ "ask": "approve?" })]
       }
     })
     .edge("seed", "gate")
@@ -145,19 +145,19 @@ async fn[S : @moonstate.Saver, T : @moonstate.Store] filed_writes_survive(
   let builder = @moonstate.Builder::new(merge~, initial={ n: 0, log: [], })
     .entry("seed")
     .node("seed", (_state, _run) => {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]), })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]), })]
     })
     .branch("seed", _state => ["good", "bad"])
     .node("good", (_state, _run) => {
       good_runs.val = good_runs.val + 1
-      [@moonstate.Write({ n: None, log: Some(["good"]), })]
+      [@moonstate.Step::Write({ n: None, log: Some(["good"]), })]
     })
     .node("bad", (_state, _run) => {
       bad_runs.val = bad_runs.val + 1
       if bad_runs.val == 1 {
         raise Failure::Failure("the first attempt fails")
       }
-      [@moonstate.Write({ n: Some(100), log: Some(["bad"]), })]
+      [@moonstate.Step::Write({ n: Some(100), log: Some(["bad"]), })]
     })
     .routed("good")
     .routed("bad")
@@ -241,10 +241,10 @@ async fn[S : @moonstate.Saver, T : @moonstate.Store] time_travel(
   let builder = @moonstate.Builder::new(merge~, initial={ n: 0, log: [], })
     .entry("seed")
     .node("seed", (_state, _run) => {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]), })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]), })]
     })
     .node("double", (state, _run) => {
-      [@moonstate.Write({ n: Some(state.n * 2), log: Some(["double"]), })]
+      [@moonstate.Step::Write({ n: Some(state.n * 2), log: Some(["double"]), })]
     })
     .edge("seed", "double")
   let graph = builder.compile("line", saver~, store~) catch {

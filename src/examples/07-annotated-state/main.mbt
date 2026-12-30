@@ -7,11 +7,13 @@ async fn main {
     })
     .entry("seed")
     .node("seed", (_state, _run) => {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]), label: None, })]
+      [
+        @moonstate.Step::Write({ n: Some(1), log: Some(["seed"]), label: None, }),
+      ]
     })
     .node("again", (_state, _run) => {
       [
-        @moonstate.Write({
+        @moonstate.Step::Write({
           n: Some(2),
           log: Some(["again"]),
           label: Some("done"),

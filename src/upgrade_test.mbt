@@ -105,8 +105,8 @@ async test "Graph::replay_from and diff_snapshots with injected clock" {
       initial=0,
     )
     .entry("step1")
-    .node("step1", fn(_s, _r) { [@moonstate.Write(10)] })
-    .node("step2", fn(_s, _r) { [@moonstate.Write(20)] })
+    .node("step1", fn(_s, _r) { [@moonstate.Step::Write(10)] })
+    .node("step2", fn(_s, _r) { [@moonstate.Step::Write(20)] })
     .edge("step1", "step2")
     .compile("replay-test", saver~, clock=fn() {
       ticks.val = ticks.val + 10L

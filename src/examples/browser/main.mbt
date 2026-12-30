@@ -78,17 +78,24 @@ fn scenario_builder(scenario : String) -> @moonstate.Builder[Counter, Patch] {
     "review" =>
       @moonstate.Builder::new(merge~, initial={ n: 0, log: [], })
       .entry("seed")
-      .node("seed", (_state, _run) => [@moonstate.Write(set(1))])
+      .node("seed", (_state, _run) => [@moonstate.Step::Write(set(1))])
       .node("ask", (_state, run) => {
         match run.answer() {
           Some(answer) => {
             let decided : Int32 = @json.from_json(answer)
-            [@moonstate.Write({ n: Some(decided), log: Some(["answered"]), })]
+            [
+              @moonstate.Step::Write({
+                n: Some(decided),
+                log: Some(["answered"]),
+              }),
+            ]
           }
-          None => [@moonstate.Interrupt({ "ask": "how many?" })]
+          None => [@moonstate.Step::Interrupt({ "ask": "how many?" })]
         }
       })
-      .node("settle", (_state, _run) => [@moonstate.Write(note("settled"))])
+      .node("settle", (_state, _run) => {
+        [@moonstate.Step::Write(note("settled"))]
+      })
       .edge("seed", "ask")
       .edge("ask", "settle")
     "fanout" =>
@@ -98,7 +105,7 @@ fn scenario_builder(scenario : String) -> @moonstate.Builder[Counter, Patch] {
         let steps : Array[@moonstate.Step[Counter, Patch]] = []
         for index = 0; index < 3; index = index + 1 {
           steps.push(
-            @moonstate.Send("shard", {
+            @moonstate.Step::Send("shard", {
               n: index,
               log: ["job" + index.to_string()],
             }),
@@ -107,16 +114,23 @@ fn scenario_builder(scenario : String) -> @moonstate.Builder[Counter, Patch] {
         steps
       })
       .node("shard", (_state, _run) => {
-        [@moonstate.Write({ n: Some(1), log: Some(["shard"]), })]
+        [@moonstate.Step::Write({ n: Some(1), log: Some(["shard"]), })]
       })
       .routed("shard")
     _ =>
       @moonstate.Builder::new(merge~, initial={ n: 0, log: [], })
       .entry("seed")
-      .node("seed", (_state, _run) => [@moonstate.Write(set(1))])
-      .node("double", (state, _run) => [@moonstate.Write(set(state.n * 2))])
+      .node("seed", (_state, _run) => [@moonstate.Step::Write(set(1))])
+      .node("double", (state, _run) => {
+        [@moonstate.Step::Write(set(state.n * 2))]
+      })
       .node("stamp", (state, _run) => {
-        [@moonstate.Write({ n: Some(state.n + 10), log: Some(["stamp"]), })]
+        [
+          @moonstate.Step::Write({
+            n: Some(state.n + 10),
+            log: Some(["stamp"]),
+          }),
+        ]
       })
       .edge("seed", "double")
       .edge("double", "stamp")

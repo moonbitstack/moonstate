@@ -33,13 +33,13 @@ async fn main {
   let graph = @moonstate.Builder::new(merge~, initial={ n: 0, log: [], })
     .entry("seed")
     .node("seed", (_state, _run) => {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]), })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]), })]
     })
     .node("double", (state, _run) => {
-      [@moonstate.Write({ n: Some(state.n * 2), log: Some(["double"]), })]
+      [@moonstate.Step::Write({ n: Some(state.n * 2), log: Some(["double"]), })]
     })
     .node("label", (_state, _run) => {
-      [@moonstate.Write({ n: None, log: Some(["label"]), })]
+      [@moonstate.Step::Write({ n: None, log: Some(["label"]), })]
     })
     .edge("seed", "double")
     .edge("double", "label")

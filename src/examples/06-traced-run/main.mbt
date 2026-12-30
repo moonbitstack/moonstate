@@ -59,12 +59,12 @@ fn bytes(width : Int32) -> Bytes {
 async fn graph(executor : &@moonstate.Executor) -> Unit {
   let compiled = @moonstate.Builder::new(merge~, initial={ n: 0, })
     .entry("seed")
-    .node("seed", (_state, _run) => [@moonstate.Write({ n: Some(1), })])
+    .node("seed", (_state, _run) => [@moonstate.Step::Write({ n: Some(1), })])
     .node("double", (state, _run) => {
-      [@moonstate.Write({ n: Some(state.n * 2), })]
+      [@moonstate.Step::Write({ n: Some(state.n * 2), })]
     })
     .node("stamp", (state, _run) => {
-      [@moonstate.Write({ n: Some(state.n + 10), })]
+      [@moonstate.Step::Write({ n: Some(state.n + 10), })]
     })
     .edge("seed", "double")
     .edge("double", "stamp")
@@ -80,7 +80,7 @@ async fn graph(executor : &@moonstate.Executor) -> Unit {
     .entry("boom")
     .node("boom", (_state, _run) => {
       raise Failure::Failure("this node always fails")
-      [@moonstate.Write({ n: Some(1), })]
+      [@moonstate.Step::Write({ n: Some(1), })]
     })
     .compile("failing", executor~) catch {
       error =>

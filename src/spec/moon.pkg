@@ -1,0 +1,21 @@
+// Core state graph engine, contracts, and in-memory implementations.
+
+import {
+  "moonbitlang/async",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitstack/moonjson",
+  "moonbitstack/moonward",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/lock",
+  "moonbitstack/moonsync/chan",
+  "moonbitstack/moonfory",
+  "moonbitstack/moondate",
+}
+
+warnings = "-unused_package"
+
+options(
+  targets: { "sync_wbtest.mbt": [ "native", "wasm", "js" ] },
+)

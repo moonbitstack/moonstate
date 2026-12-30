@@ -128,14 +128,21 @@ fn run_of_op(
   match op {
     Bump(delta~, label~) =>
       (state, _run) => {
-        [@moonstate.Write({ n: Some(state.n + delta), log: Some([label]), })]
+        [
+          @moonstate.Step::Write({
+            n: Some(state.n + delta),
+            log: Some([label]),
+          }),
+        ]
       }
     Note(label~) =>
-      (_state, _run) => [@moonstate.Write({ n: None, log: Some([label]), })]
+      (_state, _run) => {
+        [@moonstate.Step::Write({ n: None, log: Some([label]), })]
+      }
     LabelN(prefix~) =>
       (state, _run) => {
         [
-          @moonstate.Write({
+          @moonstate.Step::Write({
             n: None,
             log: Some([prefix + state.n.to_string()]),
           }),
@@ -147,10 +154,10 @@ fn run_of_op(
         let steps : Array[@moonstate.Step[Counter, Patch]] = []
         match label {
           Some(label) =>
-            steps.push(@moonstate.Write({ n: None, log: Some([label]), }))
+            steps.push(@moonstate.Step::Write({ n: None, log: Some([label]), }))
           None => ()
         }
-        steps.push(@moonstate.Goto(to))
+        steps.push(@moonstate.Step::Goto(to))
         steps
       }
     Fan(count~) =>
@@ -158,7 +165,7 @@ fn run_of_op(
         let steps : Array[@moonstate.Step[Counter, Patch]] = []
         for index = 0; index < count; index = index + 1 {
           steps.push(
-            @moonstate.Send("worker", {
+            @moonstate.Step::Send("worker", {
               n: index,
               log: ["job" + index.to_string()],
             }),
@@ -171,9 +178,9 @@ fn run_of_op(
         match run.answer() {
           Some(answer) => {
             let n = int_of(answer)
-            [@moonstate.Write({ n: Some(n), log: Some([label]), })]
+            [@moonstate.Step::Write({ n: Some(n), log: Some([label]), })]
           }
-          None => [@moonstate.Interrupt({ "ask": "number" })]
+          None => [@moonstate.Step::Interrupt({ "ask": "number" })]
         }
       }
     FailOnce(label~) =>
@@ -182,7 +189,7 @@ fn run_of_op(
         if tries.val == 1 {
           raise Failure::Failure("the first attempt fails")
         }
-        [@moonstate.Write({ n: Some(state.n), log: Some([label]), })]
+        [@moonstate.Step::Write({ n: Some(state.n), log: Some([label]), })]
       }
     Sub(..) =>
       abort("a subgraph node is added by the graph, not by a step list")
@@ -193,7 +200,7 @@ fn run_of_op(
 /// A child graph with the spec's delta, used by the `sub` op.
 fn child_of(delta : Int32) -> @moonstate.Graph[Tally, Bump] {
   @moonstate.Builder::new(merge=merge_bump, initial={ hits: 0, })
-  .node("grow", (_state, _run) => [@moonstate.Write({ by: Some(delta), })])
+  .node("grow", (_state, _run) => [@moonstate.Step::Write({ by: Some(delta), })])
   .compile("child") catch {
     refused => abort("refused: " + (refused : Error).to_string())
   }
@@ -323,12 +330,12 @@ async fn run_and_collect(
   let writes : Array[Json] = []
   let on : async (@moonstate.Event[Counter, Patch]) -> Unit = event => {
     match event {
-      @moonstate.Started(..) => writes.clear()
-      @moonstate.Updates(node~, update) => {
+      @moonstate.Event::Started(..) => writes.clear()
+      @moonstate.Event::Updates(node~, update) => {
         let _ = node
         writes.push(patch_json(update))
       }
-      @moonstate.Finished(node~) => {
+      @moonstate.Event::Finished(node~) => {
         let update = if writes.length() > 0 {
           writes[0]
         } else {
@@ -344,7 +351,7 @@ async fn run_and_collect(
     let _ = graph.stream(input, on, thread~)
     None
   } catch {
-    @moonstate.Interrupted(thread~, value~) => {
+    @moonstate.GraphError::Interrupted(thread~, value~) => {
       let _ = thread
       Some(value)
     }
@@ -417,12 +424,12 @@ async fn check_vector(vector : Json) -> Unit raise Failure {
       let writes : Array[Json] = []
       let on : async (@moonstate.Event[Counter, Patch]) -> Unit = event => {
         match event {
-          @moonstate.Started(..) => writes.clear()
-          @moonstate.Updates(node~, update) => {
+          @moonstate.Event::Started(..) => writes.clear()
+          @moonstate.Event::Updates(node~, update) => {
             let _ = node
             writes.push(patch_json(update))
           }
-          @moonstate.Finished(node~) => {
+          @moonstate.Event::Finished(node~) => {
             let update = if writes.length() > 0 {
               writes[0]
             } else {

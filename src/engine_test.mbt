@@ -3,7 +3,7 @@
 /// single superstep.
 async test "a single node graph runs once" {
   let graph = counter_builder()
-    .node("only", (_state, _run) => [@moonstate.Write(count(7, "only"))])
+    .node("only", (_state, _run) => [@moonstate.Step::Write(count(7, "only"))])
     .compile("single") catch {
       refused => fail("refused: " + (refused : Error).to_string())
     }
@@ -23,11 +23,11 @@ async test "parallel branches run in one superstep and merge in edge order" {
     .node("start", (_state, _run) => [])
     .node("slow", (_state, _run) => {
       order.push("slow")
-      [@moonstate.Write(add("slow"))]
+      [@moonstate.Step::Write(add("slow"))]
     })
     .node("quick", (_state, _run) => {
       order.push("quick")
-      [@moonstate.Write(add("quick"))]
+      [@moonstate.Step::Write(add("quick"))]
     })
     .edge("start", "slow")
     .edge("start", "quick")
@@ -46,10 +46,10 @@ async test "goto overrides the declared edges" {
   let graph = counter_builder()
     .entry("a")
     .node("a", (_state, _run) => {
-      [@moonstate.Write(add("a")), @moonstate.Goto("c")]
+      [@moonstate.Step::Write(add("a")), @moonstate.Step::Goto("c")]
     })
-    .node("b", (_state, _run) => [@moonstate.Write(add("b"))])
-    .node("c", (_state, _run) => [@moonstate.Write(add("c"))])
+    .node("b", (_state, _run) => [@moonstate.Step::Write(add("b"))])
+    .node("c", (_state, _run) => [@moonstate.Step::Write(add("c"))])
     .edge("a", "b")
     .edge("b", "c")
     .compile("goto") catch {
@@ -69,12 +69,14 @@ async test "send maps one node over several inputs" {
     .entry("fan")
     .node("fan", (_state, _run) => {
       [
-        @moonstate.Send("work", counter(1, ["one"])),
-        @moonstate.Send("work", counter(2, ["two"])),
-        @moonstate.Send("work", counter(3, ["three"])),
+        @moonstate.Step::Send("work", counter(1, ["one"])),
+        @moonstate.Step::Send("work", counter(2, ["two"])),
+        @moonstate.Step::Send("work", counter(3, ["three"])),
       ]
     })
-    .node("work", (state, _run) => [@moonstate.Write(count(state.n * 10, "w"))])
+    .node("work", (state, _run) => {
+      [@moonstate.Step::Write(count(state.n * 10, "w"))]
+    })
     .routed("work")
     .compile("send") catch {
       refused => fail("refused: " + (refused : Error).to_string())
@@ -92,9 +94,9 @@ async test "send maps one node over several inputs" {
 async test "a branch routes on the merged state" {
   let graph = counter_builder()
     .entry("check")
-    .node("check", (_state, _run) => [@moonstate.Write(count(5, "check"))])
-    .node("big", (_state, _run) => [@moonstate.Write(add("big"))])
-    .node("small", (_state, _run) => [@moonstate.Write(add("small"))])
+    .node("check", (_state, _run) => [@moonstate.Step::Write(count(5, "check"))])
+    .node("big", (_state, _run) => [@moonstate.Step::Write(add("big"))])
+    .node("small", (_state, _run) => [@moonstate.Step::Write(add("small"))])
     .branch("check", state => if state.n > 3 { ["big"] } else { ["small"] })
     .compile("branch") catch {
       refused => fail("refused: " + (refused : Error).to_string())
@@ -111,9 +113,9 @@ async test "a branch routes on the merged state" {
 async test "a join does not fire when its upstream nodes are split across supersteps" {
   let graph = counter_builder()
     .entry("a")
-    .node("a", (_state, _run) => [@moonstate.Write(add("a"))])
-    .node("b", (_state, _run) => [@moonstate.Write(add("b"))])
-    .node("gated", (_state, _run) => [@moonstate.Write(add("gated"))])
+    .node("a", (_state, _run) => [@moonstate.Step::Write(add("a"))])
+    .node("b", (_state, _run) => [@moonstate.Step::Write(add("b"))])
+    .node("gated", (_state, _run) => [@moonstate.Step::Write(add("gated"))])
     .edge("a", "b")
     .edge("a", "gated")
     .join(["a", "b"], "gated")
@@ -132,9 +134,9 @@ async test "a join fires once when every upstream node ran" {
   let graph = counter_builder()
     .entry("start")
     .node("start", (_state, _run) => [])
-    .node("a", (_state, _run) => [@moonstate.Write(add("a"))])
-    .node("b", (_state, _run) => [@moonstate.Write(add("b"))])
-    .node("gated", (_state, _run) => [@moonstate.Write(add("gated"))])
+    .node("a", (_state, _run) => [@moonstate.Step::Write(add("a"))])
+    .node("b", (_state, _run) => [@moonstate.Step::Write(add("b"))])
+    .node("gated", (_state, _run) => [@moonstate.Step::Write(add("gated"))])
     .edge("start", "a")
     .edge("start", "b")
     .join(["a", "b"], "gated")
@@ -154,7 +156,7 @@ async test "a cycle stops at the step limit" {
     .entry("loop")
     .node("loop", (state, _run) => {
       ticks.val = ticks.val + 1
-      [@moonstate.Write(count(state.n + 1, "tick"))]
+      [@moonstate.Step::Write(count(state.n + 1, "tick"))]
     })
     .node("stop", (_state, _run) => [])
     .branch("loop", _state => ["loop"])
@@ -166,7 +168,7 @@ async test "a cycle stops at the step limit" {
     graph.run(seed(0)) |> ignore
     "no failure"
   } catch {
-    @moonstate.StepLimit(limit~) => "limit " + limit.to_string()
+    @moonstate.GraphError::StepLimit(limit~) => "limit " + limit.to_string()
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "limit 3")
@@ -185,11 +187,11 @@ async test "a cancelled run stops at the superstep boundary" {
     .node("first", (_state, run) => {
       reached.push("first")
       run.cancel()
-      [@moonstate.Write(add("first"))]
+      [@moonstate.Step::Write(add("first"))]
     })
     .node("second", (_state, _run) => {
       reached.push("second")
-      [@moonstate.Write(add("second"))]
+      [@moonstate.Step::Write(add("second"))]
     })
     .edge("first", "second")
     .compile("cancel") catch {
@@ -199,7 +201,7 @@ async test "a cancelled run stops at the superstep boundary" {
     graph.run(seed(0)) |> ignore
     "no failure"
   } catch {
-    @moonstate.Cancelled(..) => "cancelled"
+    @moonstate.GraphError::Cancelled(..) => "cancelled"
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "cancelled")
@@ -228,7 +230,8 @@ async test "a retry policy is honoured before the run fails" {
     graph.run(seed(0)) |> ignore
     "no failure"
   } catch {
-    @moonstate.NodeFailed(node~, ..) => node + " after " + tries.val.to_string()
+    @moonstate.GraphError::NodeFailed(node~, ..) =>
+      node + " after " + tries.val.to_string()
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "flaky after 3")
@@ -247,7 +250,7 @@ async test "a retried node that recovers does not fail the run" {
         if tries.val == 1 {
           raise Failure::Failure("first try")
         }
-        [@moonstate.Write(add("done"))]
+        [@moonstate.Step::Write(add("done"))]
       },
       retry=@moonstate.Retry::{ attempts: 2, delay: 0, },
     )

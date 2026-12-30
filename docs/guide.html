@@ -112,10 +112,10 @@ async fn hello() -&gt; Counter raise {
   let graph = @moonstate.Builder::new(merge~, initial={ n: 0, log: [] })
     .entry("seed")
     .node("seed", (_state, _run) =&gt; {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]) })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]) })]
     })
     .node("double", (state, _run) =&gt; {
-      [@moonstate.Write({ n: Some(state.n * 2), log: None })]
+      [@moonstate.Step::Write({ n: Some(state.n * 2), log: None })]
     })
     .edge("seed", "double")
     .compile("hello")
@@ -165,10 +165,10 @@ struct Board {
   let graph = @moonstate.Builder::new(merge~, initial={ n: 0, log: [] })
     .entry("seed")
     .node("seed", (_state, _run) =&gt; {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]) })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]) })]
     })
     .node("double", (state, _run) =&gt; {
-      [@moonstate.Write({ n: Some(state.n * 2), log: None })]
+      [@moonstate.Step::Write({ n: Some(state.n * 2), log: None })]
     })
     .edge("seed", "double")
     .compile("durable", saver=saver)
@@ -210,9 +210,9 @@ async test "a finished thread starts a new turn" {
     .node("approve", (_state, run) =&gt; match run.answer() {
       Some(answer) =&gt; {
         let decided : Int32 = @json.from_json(answer)
-        [@moonstate.Write({ n: Some(decided), log: None })]
+        [@moonstate.Step::Write({ n: Some(decided), log: None })]
       }
-      None =&gt; [@moonstate.Interrupt({ "ask": "approve?" })]
+      None =&gt; [@moonstate.Step::Interrupt({ "ask": "approve?" })]
     })
     .compile("approval", saver=@moonstate.MemorySaver::new())
   let stopped = try {
@@ -262,13 +262,13 @@ async fn fan_out() -&gt; Report raise {
     .node("fan", (state, _run) =&gt; {
       let steps : Array[@moonstate.Step[Report, Part]] = []
       for index = 0; index &lt; 3; index = index + 1 {
-        steps.push(@moonstate.Send("shard", { parts: state.parts, total: index }))
+        steps.push(@moonstate.Step::Send("shard", { parts: state.parts, total: index }))
       }
       steps
     })
     .node("shard", (state, _run) =&gt; {
       let steps : Array[@moonstate.Step[Report, Part]] = []
-      steps.push(@moonstate.Write({ value: state.total * 10 }))
+      steps.push(@moonstate.Step::Write({ value: state.total * 10 }))
       steps
     })
     .routed("shard")
@@ -322,7 +322,7 @@ pub extend OneAtATime with @moonstate.Executor::{each}
 async fn one_at_a_time() -&gt; Int32 raise {
   let graph = @moonstate.Builder::new(merge~, initial={ n: 0, log: [] })
     .entry("seed")
-    .node("seed", (_state, _run) =&gt; [@moonstate.Write({ n: Some(5), log: None })])
+    .node("seed", (_state, _run) =&gt; [@moonstate.Step::Write({ n: Some(5), log: None })])
     .compile("serial", executor=OneAtATime::{})
   let out = graph.run({ n: None, log: None })
   out.n
@@ -353,7 +353,7 @@ async test "an executor of one's own" {
   @moonstate.Builder::new(merge~, initial={ n: 0, log: [] })
     .entry("seed")
     .node("seed", (_state, _run) =&gt; {
-      [@moonstate.Write({ n: Some(1), log: Some(["seed"]) })]
+      [@moonstate.Step::Write({ n: Some(1), log: Some(["seed"]) })]
     })
     .compile("on-a-database", saver=saver)
 }</code></pre>
@@ -398,7 +398,7 @@ async fn traced_run() -&gt; Array[String] raise {
   let executor = @otel.traced(@moonstate.inline, tracer~, now=clock)
   let graph = @moonstate.Builder::new(merge~, initial={ n: 0, log: [] })
     .entry("seed")
-    .node("seed", (_state, _run) =&gt; [@moonstate.Write({ n: Some(2), log: None })])
+    .node("seed", (_state, _run) =&gt; [@moonstate.Step::Write({ n: Some(2), log: None })])
     .compile("traced", executor=executor)
   let _ = graph.run({ n: None, log: None })
   spans.spans().map(span =&gt; span.name)

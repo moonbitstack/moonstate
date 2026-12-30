@@ -5,8 +5,8 @@ async test "Graph::fork branches from historical checkpoint without mutating sou
       initial=0,
       merge=(s, u) => s + u,
     )
-    .node("a", (_s, _r) => [@moonstate.Write(1)])
-    .node("b", (_s, _r) => [@moonstate.Write(10)])
+    .node("a", (_s, _r) => [@moonstate.Step::Write(1)])
+    .node("b", (_s, _r) => [@moonstate.Step::Write(10)])
     .entry("a")
     .edge("a", "b")
   let g = b.compile("fork-demo", saver~)

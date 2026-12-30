@@ -90,7 +90,7 @@ async test "a node reaches the store through its run handle" {
           }
         None => abort("the graph was compiled with a store")
       }
-      [@moonstate.Write(add("remember"))]
+      [@moonstate.Step::Write(add("remember"))]
     })
     .compile("store", store~) catch {
       refused => abort("refused: " + (refused : Error).to_string())

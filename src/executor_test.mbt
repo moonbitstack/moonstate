@@ -68,8 +68,8 @@ async test "the executor is handed one batch per superstep, in order" {
   let graph = counter_builder()
     .entry("start")
     .node("start", (_state, _run) => [])
-    .node("left", (_state, _run) => [@moonstate.Write(add("left"))])
-    .node("right", (_state, _run) => [@moonstate.Write(add("right"))])
+    .node("left", (_state, _run) => [@moonstate.Step::Write(add("left"))])
+    .node("right", (_state, _run) => [@moonstate.Step::Write(add("right"))])
     .edge("start", "left")
     .edge("start", "right")
     .compile("batched", executor=recorder) catch {
@@ -89,7 +89,7 @@ async test "the executor is handed one batch per superstep, in order" {
 async test "a node that runs elsewhere answers in JSON and the run continues" {
   let graph = counter_builder()
     .entry("far")
-    .node("far", (_state, _run) => [@moonstate.Write(add("here"))])
+    .node("far", (_state, _run) => [@moonstate.Step::Write(add("here"))])
     .compile("remote", executor=Remote::{ }) catch {
       refused => abort("refused: " + (refused : Error).to_string())
     }
@@ -109,7 +109,7 @@ async test "the input of a work item is encoded only when it is asked for" {
   let executor = { batches: [], attempts: [], }
   let graph = counter_builder()
     .entry("quiet")
-    .node("quiet", (_state, _run) => [@moonstate.Write(add("quiet"))])
+    .node("quiet", (_state, _run) => [@moonstate.Step::Write(add("quiet"))])
     .compile("lazy", executor~) catch {
       refused => abort("refused: " + (refused : Error).to_string())
     }

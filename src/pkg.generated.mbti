@@ -3,446 +3,117 @@ package "moonbitstack/moonstate"
 
 import {
   "moonbitlang/core/json",
-  "moonbitlang/core/ref",
-  "moonbitstack/moonknob",
-  "moonbitstack/moonsync",
-  "moonbitstack/moonsync/chan",
-  "moonbitstack/moonsync/lock",
-  "moonbitstack/moonward",
+  "moonbitstack/moonstate/spec",
 }
 
 // Values
-pub fn bytes_codec() -> Codec[Bytes]
+pub fn bytes_codec() -> @spec.Codec[Bytes]
 
 pub let default_limit : Int32
 
-pub let default_limits : CheckpointLimits
+pub let default_limits : @spec.CheckpointLimits
 
-pub fn[S : @json.ToJson] diff_snapshots(Snapshot[S], Snapshot[S]) -> SnapshotDiff
+pub fn[S : @json.ToJson] diff_snapshots(@spec.Snapshot[S], @spec.Snapshot[S]) -> @spec.SnapshotDiff
 
-pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, Context) -> O, saver? : &Saver, store? : &Store, executor? : &Executor, limit? : Int32) -> Entrypoint[I, O] raise Refused
+pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, @spec.Context) -> O, saver? : &@spec.Saver, store? : &@spec.Store, executor? : &@spec.Executor, limit? : Int32) -> @spec.Entrypoint[I, O] raise @spec.Refused
 
-pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -> Codec[T]
+pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -> @spec.Codec[T]
 
-pub let inline : &Executor
+pub let inline : &@spec.Executor
 
-pub fn[Req : @json.ToJson, S, U] interrupt_step(id~ : String, Req) -> Step[S, U]
+pub fn[Req : @json.ToJson, S, U] interrupt_step(id~ : String, Req) -> @spec.Step[S, U]
 
-pub fn[T : @json.ToJson + @json.FromJson] json_codec() -> Codec[T]
+pub fn[T : @json.ToJson + @json.FromJson] json_codec() -> @spec.Codec[T]
 
-pub let retry : Retry
+pub let retry : @spec.Retry
 
-pub fn[I, O] task(String, async (I) -> O, retry? : Retry) -> Task[I, O]
+pub fn[I, O] task(String, async (I) -> O, retry? : @spec.Retry) -> @spec.Task[I, O]
 
-pub fn[T : PayloadCodec] trait_codec() -> Codec[T]
+pub fn[T : @spec.PayloadCodec] trait_codec() -> @spec.Codec[T]
 
 // Errors
-pub(all) suberror GraphError {
-  StepLimit(limit~ : Int32)
-  NodeFailed(node~ : String, message~ : String)
-  Interrupted(thread~ : String, value~ : @json.Json)
-  NotInterrupted(thread~ : String)
-  MissingThread(thread~ : String)
-  MissingNode(node~ : String)
-  Unreadable(reason~ : String)
-  Cancelled(thread~ : String)
-  Backend(reason~ : String)
-}
-pub impl @moonward.ErrorClassified for GraphError
-
-pub(all) suberror Refused {
-  NoNodes
-  NoEntry
-  UnknownEntry(node~ : String)
-  DuplicateNode(node~ : String)
-  DanglingEdge(from~ : String, to~ : String)
-  Unreachable(node~ : String)
-  DeadEndCycle(nodes~ : Array[String])
-  NoExit
-}
-pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
-pub struct BinOp[T] {
-  mut current : T
-  combine : (T, T) -> T
-}
-pub fn[T] BinOp::get(Self[T]) -> T
-pub fn[T] BinOp::new(T, (T, T) -> T) -> Self[T]
-pub fn[T] BinOp::write(Self[T], T) -> Unit
-
-pub struct Builder[S, U] {
-  merge : (S, U) -> S
-  initial : S
-  mut entry : String?
-  nodes : Map[String, NodeSpec[S, U]]
-  edges : Array[(String, String)]
-  joins : Array[(Array[String], String)]
-  branches : Array[(String, async (S) -> Array[String])]
-  routed : Array[String]
-  duplicates : Array[String]
-}
-pub fn[S, U] Builder::branch(Self[S, U], String, async (S) -> Array[String]) -> Self[S, U]
-pub fn[S, U] Builder::compile(Self[S, U], String, saver? : &Saver, store? : &Store, executor? : &Executor, limit? : Int32, clock? : () -> Int64) -> Graph[S, U] raise Refused
-pub fn[S, U] Builder::dead_end_cycles(Self[S, U]) -> Array[String]
-pub fn[S, U] Builder::edge(Self[S, U], String, String) -> Self[S, U]
-pub fn[S, U] Builder::entry(Self[S, U], String) -> Self[S, U]
-pub fn[S, U] Builder::join(Self[S, U], Array[String], String) -> Self[S, U]
-pub fn[S, U] Builder::new(merge~ : (S, U) -> S, initial~ : S) -> Self[S, U]
-pub fn[S, U] Builder::node(Self[S, U], String, async (S, Run) -> Array[Step[S, U]], retry? : Retry) -> Self[S, U]
-pub fn[S, U] Builder::routed(Self[S, U], String) -> Self[S, U]
-pub fn[T : @json.ToJson + @json.FromJson, V : @json.ToJson + @json.FromJson, S, U] Builder::subgraph(Self[S, U], String, Graph[T, V], enter~ : (S) -> T, leave~ : (T) -> U, scope? : SubgraphScope) -> Self[S, U]
-
-pub struct CachePolicy[K, V] {
-  ttl_ms : Int64
-  entries : Map[K, (V, Int64)]
-  mut hits : Int32
-  mut misses : Int32
-}
-pub fn[K, V] CachePolicy::clear(Self[K, V]) -> Unit
-pub fn[K : Eq + Hash, V] CachePolicy::get_or_compute(Self[K, V], K, Int64, () -> V) -> V
-pub fn[K, V] CachePolicy::hits(Self[K, V]) -> Int32
-pub fn[K, V] CachePolicy::misses(Self[K, V]) -> Int32
-pub fn[K : Eq + Hash, V] CachePolicy::new(ttl_ms? : Int64) -> Self[K, V]
-
-#derive(@json.FromJson, @json.ToJson)
-pub(all) struct Checkpoint {
-  thread : String
-  id : String
-  parent : String?
-  seq : Int32
-  step : Int32
-  state : @json.Json
-  pending : Array[Pending]
-  interrupt : @json.Json?
-  created_at : Int64
-  writes : Array[TaskWrite]?
-}
-pub fn Checkpoint::decode_binary(BytesView) -> Self raise GraphError
-pub fn Checkpoint::encode_binary(Self) -> Bytes raise GraphError
-pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
-pub fn Checkpoint::to_json(Self) -> @json.Json
-
-pub(all) struct CheckpointLimits {
-  max_payload_bytes : Int64
-  claim_check_threshold_bytes : Int64
-}
-pub fn CheckpointLimits::check_payload(Self, Payload) -> Unit raise GraphError
-pub fn CheckpointLimits::merge(Self, Self) -> Self
-
-pub struct Codec[T] {
-  encode_fn : (T) -> Payload raise GraphError
-  decode_fn : (Payload) -> T raise GraphError
-}
-pub fn[T] Codec::decode(Self[T], Payload) -> T raise GraphError
-pub fn[T] Codec::encode(Self[T], T) -> Payload raise GraphError
-pub fn[T] Codec::new(encode~ : (T) -> Payload raise GraphError, decode~ : (Payload) -> T raise GraphError) -> Self[T]
-
-pub(all) struct Command[S, U] {
-  update : U?
-  goto : String?
-  sends : Array[(String, S)]
-}
-pub fn[S, U] Command::new(update? : U, goto? : String, sends? : Array[(String, S)]) -> Self[S, U]
-pub fn[S, U] Command::to_steps(Self[S, U]) -> Array[Step[S, U]]
-
-pub struct Context {
-  run : Run
-  saver : &Saver?
-  executor : &Executor
-  graph : String
-  mut index : Int32
-  recorded : Map[String, @json.Json]
-}
-pub fn Context::index(Self) -> Int32
-pub fn Context::run(Self) -> Run
-
-pub(all) enum Decision[T] {
-  Approve
-  Edit(T)
-  Reject(reason~ : String)
-}
-pub fn[T : @json.FromJson] Decision::from_json(@json.Json) -> Self[T] raise GraphError
-pub fn[T : @json.ToJson] Decision::to_json(Self[T]) -> @json.Json
-
-pub(all) struct Done {
-  values : Array[@json.Json]?
-  error : String?
-}
-
-pub struct Entrypoint[I, O] {
-  graph : Graph[Frame, Frame]
-  encode : (I) -> @json.Json
-  decode : (@json.Json) -> O raise GraphError
-}
-pub async fn[I, O] Entrypoint::run(Self[I, O], I, thread? : String) -> O raise GraphError
-
-pub struct Ephemeral[T] {
-  mut value : T?
-}
-pub fn[T] Ephemeral::finish_step(Self[T]) -> Unit
-pub fn[T] Ephemeral::get(Self[T]) -> T?
-pub fn[T] Ephemeral::new() -> Self[T]
-pub fn[T] Ephemeral::set(Self[T], T) -> Unit
-
-pub(all) enum Event[S, U] {
-  Values(S)
-  Updates(node~ : String, U)
-  Custom(node~ : String, @json.Json)
-  Started(node~ : String)
-  Finished(node~ : String)
-  Interrupted(@json.Json)
-}
-
-#derive(@json.FromJson, @json.ToJson)
-pub(all) struct Frame {
-  input : @json.Json
-  output : @json.Json?
-}
-pub fn Frame::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
-pub fn Frame::to_json(Self) -> @json.Json
-
-pub struct Graph[S, U] {
-  name : String
-  merge : (S, U) -> S
-  initial : S
-  entry : String
-  nodes : Map[String, NodeSpec[S, U]]
-  edges : Map[String, Array[String]]
-  joins : Array[(Array[String], String)]
-  branches : Map[String, Array[async (S) -> Array[String]]]
-  saver : &Saver?
-  store : &Store?
-  executor : &Executor
-  limit : Int32
-  clock : () -> Int64
-}
-pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::fork(Self[S, U], from_thread~ : String, checkpoint_id~ : String, to_thread~ : String, patch? : U) -> Snapshot[S] raise GraphError
-pub async fn[S : @json.FromJson, U] Graph::history(Self[S, U], String) -> Array[Snapshot[S]] raise GraphError
-pub fn[S, U] Graph::limit(Self[S, U]) -> Int32
-pub fn[S, U] Graph::name(Self[S, U]) -> String
-pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::replay_from(Self[S, U], thread~ : String, checkpoint_id~ : String, to_thread? : String, patch? : U, as_node? : String, stop_before? : Array[String]) -> Snapshot[S] raise GraphError
-pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::resume_many(Self[S, U], String, Map[String, @json.Json]) -> S raise GraphError
-pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::resume_stream(Self[S, U], String, @json.Json, async (Event[S, U]) -> Unit) -> S raise GraphError
-pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::resume_with(Self[S, U], String, @json.Json) -> S raise GraphError
-pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::run(Self[S, U], U, thread? : String) -> S raise GraphError
-pub async fn[S : @json.FromJson, U] Graph::state(Self[S, U], String) -> Snapshot[S]? raise GraphError
-pub async fn[S : @json.ToJson + @json.FromJson, U : @json.ToJson + @json.FromJson] Graph::stream(Self[S, U], U, async (Event[S, U]) -> Unit, thread? : String) -> S raise GraphError
-pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::update(Self[S, U], String, U, as_node? : String) -> Unit raise GraphError
-
-pub(all) struct InterruptReq[Req] {
-  id : String
-  payload : Req
-}
-
-pub(all) struct Item {
-  space : Array[String]
-  key : String
-  value : @json.Json
-}
-
-pub struct LastValue[T] {
-  mut current : T?
-  mut step_writes : Int32
-}
-pub fn[T] LastValue::finish_step(Self[T]) -> Unit
-pub fn[T] LastValue::get(Self[T]) -> T?
-pub fn[T] LastValue::new(initial? : T) -> Self[T]
-pub fn[T] LastValue::write(Self[T], T) -> Unit raise GraphError
-
-pub struct MemorySaver {
-  threads : Map[String, Array[Checkpoint]]
-  writes : Map[String, Array[TaskWrite]]
-}
-pub async fn MemorySaver::delete(Self, String) -> Unit
-pub async fn MemorySaver::get(Self, String, id? : String) -> Checkpoint?
-pub async fn MemorySaver::list(Self, String, limit? : Int32, before? : String) -> Array[Checkpoint]
-pub fn MemorySaver::new() -> Self
-pub async fn MemorySaver::put(Self, Checkpoint) -> Unit
-pub async fn MemorySaver::put_writes(Self, String, String, String, Array[@json.Json]) -> Unit
-pub impl Saver for MemorySaver
-
-pub struct MemoryStore {
-  items : Map[String, Item]
-}
-pub async fn MemoryStore::delete(Self, Array[String], String) -> Unit
-pub async fn MemoryStore::get(Self, Array[String], String) -> Item?
-pub fn MemoryStore::new() -> Self
-pub async fn MemoryStore::put(Self, Array[String], String, @json.Json) -> Unit
-pub async fn MemoryStore::search(Self, Array[String], query? : String, filter? : Map[String, @json.Json], limit? : Int32) -> Array[Item]
-pub impl Store for MemoryStore
-
-type NodeSpec[S, U]
-
-pub(all) enum Payload {
-  InMemory(String)
-  RawBytes(Bytes)
-  Fory(Bytes)
-  Json(@json.Json)
-  ClaimCheck(uri~ : String, digest~ : String, bytes~ : Int64)
-}
-pub fn Payload::byte_size(Self) -> Int64
-pub fn Payload::is_claim_check(Self) -> Bool
-pub impl PayloadCodec for Payload
-
-#derive(@json.FromJson, @json.ToJson)
-pub(all) struct Pending {
-  node : String
-  input : @json.Json?
-}
-pub fn Pending::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
-pub fn Pending::to_json(Self) -> @json.Json
-
-pub(all) struct Retry {
-  attempts : Int32
-  delay : Int32
-}
-pub fn Retry::backoff(Self) -> @moonward.Backoff
-pub fn Retry::delay_for(Self, Int32) -> Int32
-pub fn Retry::should_retry(Self, Error, Int32) -> Bool
-
-pub struct Run {
-  thread : String
-  step : Int32
-  checkpoint : String
-  answer : @json.Json?
-  store : &Store?
-  saver : &Saver?
-  cancelled : @ref.Ref[Bool]
-  emit : (@json.Json) -> Unit
-  writes : Array[TaskWrite]
-}
-pub fn Run::answer(Self) -> @json.Json?
-pub fn Run::bind_cancel_token(Self, @moonsync.CancelToken) -> Unit
-pub fn Run::cancel(Self) -> Unit
-pub fn Run::checkpoint(Self) -> String
-pub fn[Res : @json.FromJson] Run::decision(Self) -> Decision[Res]? raise GraphError
-pub fn Run::emit(Self, @json.Json) -> Unit
-pub fn Run::is_cancelled(Self) -> Bool
-pub fn Run::saver(Self) -> &Saver?
-pub fn Run::step(Self) -> Int32
-pub fn Run::store(Self) -> &Store?
-pub fn Run::thread(Self) -> String
-pub fn Run::writes(Self) -> Array[TaskWrite]
-
-pub(all) struct RunConfig {
-  recursion_limit : Int32
-  max_concurrency : Int32
-  step_timeout_ms : Int64
-  limits : CheckpointLimits
-  interrupt_before : Array[String]
-  interrupt_after : Array[String]
-}
-pub fn RunConfig::merge(Self, Self) -> Self
-pub fn RunConfig::preset() -> Self
-#callsite(autofill(loc))
-pub fn RunConfig::resolve(preset? : Self, config? : Self, recursion_limit? : Int32, max_concurrency? : Int32, step_timeout_ms? : Int64, limits? : CheckpointLimits, interrupt_before? : Array[String], interrupt_after? : Array[String], loc~ : SourceLoc) -> (Self, @moonknob.Provenance)
-
-pub(all) struct Snapshot[S] {
-  thread : String
-  id : String
-  parent : String?
-  step : Int32
-  state : S
-  next : Array[String]
-  interrupt : @json.Json?
-  created_at : Int64
-}
-
-pub(all) struct SnapshotDiff {
-  left_id : String
-  right_id : String
-  step_delta : Int32
-  state_changed : Bool
-  next_changed : Bool
-}
-
-pub(all) enum Step[S, U] {
-  Write(U)
-  Goto(String)
-  Send(String, S)
-  Interrupt(@json.Json)
-}
-pub fn[S : @json.FromJson, U : @json.FromJson] Step::decode(@json.Json) -> Self[S, U] raise GraphError
-pub fn[S : @json.ToJson, U : @json.ToJson] Step::encode(Self[S, U]) -> @json.Json
-
-pub(all) enum SubgraphScope {
-  Stateless
-  PerInvocation
-  PerThread
-}
-
-pub struct SuperstepSync {
-  barrier : @lock.Barrier
-  events : @chan.Broadcast[@json.Json]
-  cancel : @moonsync.CancelToken
-}
-pub fn SuperstepSync::arrive(Self) -> Bool
-pub fn SuperstepSync::generation(Self) -> Int64
-pub fn SuperstepSync::new(workers~ : Int32, replay? : Int32) -> Self
-pub fn SuperstepSync::publish_event(Self, @json.Json) -> Int64
-pub fn SuperstepSync::subscribe(Self) -> @chan.BroadcastRx[@json.Json]
-pub fn SuperstepSync::token(Self) -> @moonsync.CancelToken
-pub impl @moonsync.Closable for SuperstepSync
-
-pub struct Task[I, O] {
-  name : String
-  run : async (I) -> O
-  retry : Retry?
-}
-pub async fn[I : @json.ToJson, O : @json.ToJson + @json.FromJson] Task::call(Self[I, O], Context, I) -> O raise GraphError
-
-#derive(@json.FromJson, @json.ToJson)
-pub(all) struct TaskWrite {
-  task : String
-  values : Array[@json.Json]
-}
-pub fn TaskWrite::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
-pub fn TaskWrite::to_json(Self) -> @json.Json
-
-pub struct Topic[T] {
-  items : Array[T]
-  accumulate : Bool
-}
-pub fn[T] Topic::finish_step(Self[T]) -> Unit
-pub fn[T] Topic::items(Self[T]) -> Array[T]
-pub fn[T] Topic::new(accumulate? : Bool) -> Self[T]
-pub fn[T] Topic::publish(Self[T], T) -> Unit
-
-pub(all) struct Work {
-  graph : String
-  node : String
-  thread : String
-  step : Int32
-  attempt : Int32
-  input : () -> @json.Json
-  run : async () -> Array[@json.Json]
-}
 
 // Type aliases
+pub using @spec {type BinOp}
+
+pub using @spec {type Builder}
+
+pub using @spec {type CachePolicy}
+
+pub using @spec {type Checkpoint}
+
+pub using @spec {type CheckpointLimits}
+
+pub using @spec {type Codec}
+
+pub using @spec {type Command}
+
+pub using @spec {type Context}
+
+pub using @spec {type Decision}
+
+pub using @spec {type Done}
+
+pub using @spec {type Entrypoint}
+
+pub using @spec {type Ephemeral}
+
+pub using @spec {type Event}
+
+pub using @spec {type Frame}
+
+pub using @spec {type Graph}
+
+pub using @spec {type GraphError}
+
+pub using @spec {type InterruptReq}
+
+pub using @spec {type Item}
+
+pub using @spec {type LastValue}
+
+pub using @spec {type MemorySaver}
+
+pub using @spec {type MemoryStore}
+
+pub using @spec {type Payload}
+
+pub using @spec {type Pending}
+
+pub using @spec {type Refused}
+
+pub using @spec {type Retry}
+
+pub using @spec {type Run}
+
+pub using @spec {type RunConfig}
+
+pub using @spec {type Snapshot}
+
+pub using @spec {type SnapshotDiff}
+
+pub using @spec {type Step}
+
+pub using @spec {type SubgraphScope}
+
+pub using @spec {type SuperstepSync}
+
+pub using @spec {type Task}
+
+pub using @spec {type TaskWrite}
+
+pub using @spec {type Topic}
+
+pub using @spec {type Work}
+
+pub using @spec {trait Executor}
+
+pub using @spec {trait PayloadCodec}
+
+pub using @spec {trait Saver}
+
+pub using @spec {trait Store}
 
 // Traits
-pub(open) trait Executor {
-  async fn each(Self, Array[Work]) -> Array[Done]
-}
-
-pub(open) trait PayloadCodec {
-  fn to_payload(Self) -> Payload raise GraphError
-  fn from_payload(Payload) -> Self raise GraphError
-}
-pub impl PayloadCodec for Bytes
-
-pub(open) trait Saver {
-  async fn get(Self, String, id? : String) -> Checkpoint?
-  async fn put(Self, Checkpoint) -> Unit
-  async fn put_writes(Self, String, String, String, Array[@json.Json]) -> Unit
-  async fn list(Self, String, limit? : Int32, before? : String) -> Array[Checkpoint]
-  async fn delete(Self, String) -> Unit
-}
-
-pub(open) trait Store {
-  async fn get(Self, Array[String], String) -> Item?
-  async fn put(Self, Array[String], String, @json.Json) -> Unit
-  async fn delete(Self, Array[String], String) -> Unit
-  async fn search(Self, Array[String], query? : String, filter? : Map[String, @json.Json], limit? : Int32) -> Array[Item]
-}

@@ -132,8 +132,8 @@ async test "a run leaves a chain of checkpoints, each pointing at its parent" {
   let saver = @moonstate.MemorySaver::new()
   let graph = @moonstate.Builder::new(merge=gauge_merge, initial=start())
     .entry("one")
-    .node("one", (_state, _run) => [@moonstate.Write(set(1))])
-    .node("two", (state, _run) => [@moonstate.Write(set(state.n + 1))])
+    .node("one", (_state, _run) => [@moonstate.Step::Write(set(1))])
+    .node("two", (state, _run) => [@moonstate.Step::Write(set(state.n + 1))])
     .edge("one", "two")
     .compile("line", saver~) catch {
       error =>

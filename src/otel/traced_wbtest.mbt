@@ -67,9 +67,13 @@ fn line_graph(
 ) -> @moonstate.Graph[Counter, Patch] {
   @moonstate.Builder::new(merge~, initial={ n: 0, })
   .entry("seed")
-  .node("seed", (_state, _run) => [@moonstate.Write({ n: Some(1), })])
-  .node("double", (state, _run) => [@moonstate.Write({ n: Some(state.n * 2), })])
-  .node("stamp", (state, _run) => [@moonstate.Write({ n: Some(state.n + 10), })])
+  .node("seed", (_state, _run) => [@moonstate.Step::Write({ n: Some(1), })])
+  .node("double", (state, _run) => {
+    [@moonstate.Step::Write({ n: Some(state.n * 2), })]
+  })
+  .node("stamp", (state, _run) => {
+    [@moonstate.Step::Write({ n: Some(state.n + 10), })]
+  })
   .edge("seed", "double")
   .edge("double", "stamp")
   .compile("line", executor~) catch {
@@ -169,7 +173,7 @@ async test "a failing node ends its span with the error on it" {
     .entry("boom")
     .node("boom", (_state, _run) => {
       raise Failure::Failure("no good")
-      [@moonstate.Write({ n: Some(1), })]
+      [@moonstate.Step::Write({ n: Some(1), })]
     })
     .compile("fail", executor~) catch {
       error =>

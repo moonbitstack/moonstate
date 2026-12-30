@@ -53,48 +53,52 @@
           <span class="filter-count" id="filter-count"></span>
         </div>
         <div class="group"><b>moonstate</b>
-<a href="#moonstate-grapherror">GraphError</a>
-<a href="#moonstate-refused">Refused</a>
-<a href="#moonstate-binop">BinOp</a>
-<a href="#moonstate-builder">Builder</a>
-<a href="#moonstate-cachepolicy">CachePolicy</a>
-<a href="#moonstate-checkpoint">Checkpoint</a>
-<a href="#moonstate-checkpointlimits">CheckpointLimits</a>
-<a href="#moonstate-codec">Codec</a>
-<a href="#moonstate-command">Command</a>
-<a href="#moonstate-context">Context</a>
-<a href="#moonstate-decision">Decision</a>
-<a href="#moonstate-done">Done</a>
-<a href="#moonstate-entrypoint">Entrypoint</a>
-<a href="#moonstate-ephemeral">Ephemeral</a>
-<a href="#moonstate-event">Event</a>
-<a href="#moonstate-frame">Frame</a>
-<a href="#moonstate-graph">Graph</a>
-<a href="#moonstate-interruptreq">InterruptReq</a>
-<a href="#moonstate-item">Item</a>
-<a href="#moonstate-lastvalue">LastValue</a>
-<a href="#moonstate-memorysaver">MemorySaver</a>
-<a href="#moonstate-memorystore">MemoryStore</a>
-<a href="#moonstate-payload">Payload</a>
-<a href="#moonstate-pending">Pending</a>
-<a href="#moonstate-retry">Retry</a>
-<a href="#moonstate-run">Run</a>
-<a href="#moonstate-runconfig">RunConfig</a>
-<a href="#moonstate-snapshot">Snapshot</a>
-<a href="#moonstate-snapshotdiff">SnapshotDiff</a>
-<a href="#moonstate-step">Step</a>
-<a href="#moonstate-subgraphscope">SubgraphScope</a>
-<a href="#moonstate-superstepsync">SuperstepSync</a>
-<a href="#moonstate-task">Task</a>
-<a href="#moonstate-taskwrite">TaskWrite</a>
-<a href="#moonstate-topic">Topic</a>
-<a href="#moonstate-work">Work</a>
-<a href="#moonstate-executor">Executor</a>
-<a href="#moonstate-payloadcodec">PayloadCodec</a>
-<a href="#moonstate-saver">Saver</a>
-<a href="#moonstate-store">Store</a>
 <a href="#moonstate-functions">Functions</a>
 <a href="#moonstate-values">Values</a>
+</div>
+<div class="group"><b>moonstate/spec</b>
+<a href="#spec-grapherror">GraphError</a>
+<a href="#spec-refused">Refused</a>
+<a href="#spec-binop">BinOp</a>
+<a href="#spec-builder">Builder</a>
+<a href="#spec-cachepolicy">CachePolicy</a>
+<a href="#spec-checkpoint">Checkpoint</a>
+<a href="#spec-checkpointlimits">CheckpointLimits</a>
+<a href="#spec-codec">Codec</a>
+<a href="#spec-command">Command</a>
+<a href="#spec-context">Context</a>
+<a href="#spec-decision">Decision</a>
+<a href="#spec-done">Done</a>
+<a href="#spec-entrypoint">Entrypoint</a>
+<a href="#spec-ephemeral">Ephemeral</a>
+<a href="#spec-event">Event</a>
+<a href="#spec-frame">Frame</a>
+<a href="#spec-graph">Graph</a>
+<a href="#spec-interruptreq">InterruptReq</a>
+<a href="#spec-item">Item</a>
+<a href="#spec-lastvalue">LastValue</a>
+<a href="#spec-memorysaver">MemorySaver</a>
+<a href="#spec-memorystore">MemoryStore</a>
+<a href="#spec-payload">Payload</a>
+<a href="#spec-pending">Pending</a>
+<a href="#spec-retry">Retry</a>
+<a href="#spec-run">Run</a>
+<a href="#spec-runconfig">RunConfig</a>
+<a href="#spec-snapshot">Snapshot</a>
+<a href="#spec-snapshotdiff">SnapshotDiff</a>
+<a href="#spec-step">Step</a>
+<a href="#spec-subgraphscope">SubgraphScope</a>
+<a href="#spec-superstepsync">SuperstepSync</a>
+<a href="#spec-task">Task</a>
+<a href="#spec-taskwrite">TaskWrite</a>
+<a href="#spec-topic">Topic</a>
+<a href="#spec-work">Work</a>
+<a href="#spec-executor">Executor</a>
+<a href="#spec-payloadcodec">PayloadCodec</a>
+<a href="#spec-saver">Saver</a>
+<a href="#spec-store">Store</a>
+<a href="#spec-functions">Functions</a>
+<a href="#spec-values">Values</a>
 </div>
 <div class="group"><b>moonstate/sql</b>
 <a href="#sql-failed">Failed</a>
@@ -121,8 +125,66 @@
           from the doc comments beside the code. Nothing here is written by hand, and a stale page
           fails the build. Press <kbd>/</kbd> to filter.
         </p>
-        <section id="moonstate-top"><h2><span class="pkg">moonstate</span></h2><p>The graph, its builder, the steps a node returns, the two contracts a store or a saver implements, and the in-memory implementations that ship with them.</p>
-<article id="moonstate-grapherror"><h3><span class="kind">suberror</span> GraphError</h3>
+        <section id="moonstate-top"><h2><span class="pkg">moonstate</span></h2><p>Pure facade re-exporting <code>moonbitstack/moonstate/spec</code>.</p>
+<h3>Re-exported</h3>
+<p>Reachable from this package as well; each is documented where it is declared.</p>
+<pre class="sig"><code>pub using @spec {type BinOp}
+pub using @spec {type Builder}
+pub using @spec {type CachePolicy}
+pub using @spec {type Checkpoint}
+pub using @spec {type CheckpointLimits}
+pub using @spec {type Codec}
+pub using @spec {type Command}
+pub using @spec {type Context}
+pub using @spec {type Decision}
+pub using @spec {type Done}
+pub using @spec {type Entrypoint}
+pub using @spec {type Ephemeral}
+pub using @spec {type Event}
+pub using @spec {type Frame}
+pub using @spec {type Graph}
+pub using @spec {type GraphError}
+pub using @spec {type InterruptReq}
+pub using @spec {type Item}
+pub using @spec {type LastValue}
+pub using @spec {type MemorySaver}
+pub using @spec {type MemoryStore}
+pub using @spec {type Payload}
+pub using @spec {type Pending}
+pub using @spec {type Refused}
+pub using @spec {type Retry}
+pub using @spec {type Run}
+pub using @spec {type RunConfig}
+pub using @spec {type Snapshot}
+pub using @spec {type SnapshotDiff}
+pub using @spec {type Step}
+pub using @spec {type SubgraphScope}
+pub using @spec {type SuperstepSync}
+pub using @spec {type Task}
+pub using @spec {type TaskWrite}
+pub using @spec {type Topic}
+pub using @spec {type Work}
+pub using @spec {trait Executor}
+pub using @spec {trait PayloadCodec}
+pub using @spec {trait Saver}
+pub using @spec {trait Store}</code></pre>
+<h3 id="moonstate-functions">Functions</h3>
+<div class="member" id="moonstate-bytes_codec"><pre class="sig"><code>pub fn bytes_codec() -&gt; @spec.Codec[Bytes]</code></pre></div>
+<div class="member" id="moonstate-diff_snapshots"><pre class="sig"><code>pub fn[S : @json.ToJson] diff_snapshots(@spec.Snapshot[S], @spec.Snapshot[S]) -&gt; @spec.SnapshotDiff</code></pre></div>
+<div class="member" id="moonstate-entrypoint"><pre class="sig"><code>pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, @spec.Context) -&gt; O, saver? : &amp;@spec.Saver, store? : &amp;@spec.Store, executor? : &amp;@spec.Executor, limit? : Int32) -&gt; @spec.Entrypoint[I, O] raise @spec.Refused</code></pre></div>
+<div class="member" id="moonstate-fory_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -&gt; @spec.Codec[T]</code></pre></div>
+<div class="member" id="moonstate-interrupt_step"><pre class="sig"><code>pub fn[Req : @json.ToJson, S, U] interrupt_step(id~ : String, Req) -&gt; @spec.Step[S, U]</code></pre></div>
+<div class="member" id="moonstate-json_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] json_codec() -&gt; @spec.Codec[T]</code></pre></div>
+<div class="member" id="moonstate-task"><pre class="sig"><code>pub fn[I, O] task(String, async (I) -&gt; O, retry? : @spec.Retry) -&gt; @spec.Task[I, O]</code></pre></div>
+<div class="member" id="moonstate-trait_codec"><pre class="sig"><code>pub fn[T : @spec.PayloadCodec] trait_codec() -&gt; @spec.Codec[T]</code></pre></div>
+<h3 id="moonstate-values">Values</h3>
+<div class="member" id="moonstate-default_limit"><pre class="sig"><code>pub let default_limit : Int32</code></pre></div>
+<div class="member" id="moonstate-default_limits"><pre class="sig"><code>pub let default_limits : @spec.CheckpointLimits</code></pre></div>
+<div class="member" id="moonstate-inline"><pre class="sig"><code>pub let inline : &amp;@spec.Executor</code></pre></div>
+<div class="member" id="moonstate-retry"><pre class="sig"><code>pub let retry : @spec.Retry</code></pre></div>
+</section>
+<section id="spec-top"><h2><span class="pkg">moonstate/spec</span></h2><p>The graph, its builder, the steps a node returns, the contracts a store or a saver implements, and the in-memory implementations that ship with them.</p>
+<article id="spec-grapherror"><h3><span class="kind">suberror</span> GraphError</h3>
 <p>Why a run could not finish.</p>
 <pre class="sig"><code>pub(all) suberror GraphError {
   StepLimit(limit~ : Int32)
@@ -137,7 +199,7 @@
 }</code></pre>
 <dl class="fields"><dt><code>StepLimit</code></dt><dd><p> The run took <code>limit</code> supersteps without reaching an end.</p></dd><dt><code>NodeFailed</code></dt><dd><p> A node raised, after its retries if it had any; <code>message</code> is the error text.</p></dd><dt><code>Interrupted</code></dt><dd><p> A node asked to stop and wait for an answer. <code>resume</code> continues the thread.</p></dd><dt><code>NotInterrupted</code></dt><dd><p> <code>resume</code> was called on a thread with nothing to continue.</p></dd><dt><code>MissingThread</code></dt><dd><p> The thread has no checkpoint the saver knows about.</p></dd><dt><code>MissingNode</code></dt><dd><p> A node routed the run to a name the graph does not define. The compile-time check cannot see the names a <code>Goto</code>, a <code>Send</code> or a branch picks, so the run reports them the first time one is taken.</p></dd><dt><code>Unreadable</code></dt><dd><p> A checkpoint could not be decoded back into the graph&#x27;s state type.</p></dd><dt><code>Cancelled</code></dt><dd><p> A node cancelled the run, or the caller did before the next superstep.</p></dd><dt><code>Backend</code></dt><dd><p> A saver, a store, an executor or a stream callback raised. The engine keeps going only where it can tell what went wrong, so this is where an outside failure ends up.</p></dd></dl>
 </article>
-<article id="moonstate-refused"><h3><span class="kind">suberror</span> Refused</h3>
+<article id="spec-refused"><h3><span class="kind">suberror</span> Refused</h3>
 <p>Why a graph definition was refused when it was compiled. Every check here is structural: the nodes and edges are known then, the runs are not.</p>
 <pre class="sig"><code>pub(all) suberror Refused {
   NoNodes
@@ -150,17 +212,17 @@
   NoExit
 }</code></pre>
 </article>
-<article id="moonstate-binop"><h3><span class="kind">struct</span> BinOp</h3>
+<article id="spec-binop"><h3><span class="kind">struct</span> BinOp</h3>
 <p>Associative binary reduction channel (e.g. message append or sum counter).</p>
 <pre class="sig"><code>pub struct BinOp[T] {
   mut current : T
   combine : (T, T) -&gt; T
 }</code></pre>
-<div class="member" id="moonstate-binop-get"><pre class="sig"><code>pub fn[T] BinOp::get(Self[T]) -&gt; T</code></pre><p>Read the accumulated value.</p></div>
-<div class="member" id="moonstate-binop-new"><pre class="sig"><code>pub fn[T] BinOp::new(T, (T, T) -&gt; T) -&gt; Self[T]</code></pre><p>Create a [<code>BinOp</code>] channel with initial value and combining function.</p></div>
-<div class="member" id="moonstate-binop-write"><pre class="sig"><code>pub fn[T] BinOp::write(Self[T], T) -&gt; Unit</code></pre><p>Fold <code>delta</code> into the current value.</p></div>
+<div class="member" id="spec-binop-get"><pre class="sig"><code>pub fn[T] BinOp::get(Self[T]) -&gt; T</code></pre><p>Read the accumulated value.</p></div>
+<div class="member" id="spec-binop-new"><pre class="sig"><code>pub fn[T] BinOp::new(T, (T, T) -&gt; T) -&gt; Self[T]</code></pre><p>Create a [<code>BinOp</code>] channel with initial value and combining function.</p></div>
+<div class="member" id="spec-binop-write"><pre class="sig"><code>pub fn[T] BinOp::write(Self[T], T) -&gt; Unit</code></pre><p>Fold <code>delta</code> into the current value.</p></div>
 </article>
-<article id="moonstate-builder"><h3><span class="kind">struct</span> Builder</h3>
+<article id="spec-builder"><h3><span class="kind">struct</span> Builder</h3>
 <p>Accumulates nodes and edges, then checks them once in <code>compile</code>. Every method returns the builder, so a graph reads as one chain.</p>
 <pre class="sig"><code>pub struct Builder[S, U] {
   merge : (S, U) -&gt; S
@@ -173,18 +235,18 @@
   routed : Array[String]
   duplicates : Array[String]
 }</code></pre>
-<div class="member" id="moonstate-builder-branch"><pre class="sig"><code>pub fn[S, U] Builder::branch(Self[S, U], String, async (S) -&gt; Array[String]) -&gt; Self[S, U]</code></pre><p>Let <code>route</code> decide where to go after <code>from</code>. It is called with the state as merged at the end of the superstep, so it sees what the nodes wrote.</p></div>
-<div class="member" id="moonstate-builder-compile"><pre class="sig"><code>pub fn[S, U] Builder::compile(Self[S, U], String, saver? : &amp;Saver, store? : &amp;Store, executor? : &amp;Executor, limit? : Int32, clock? : () -&gt; Int64) -&gt; Graph[S, U] raise Refused</code></pre><p>Fold the collected structure into a graph, refusing a definition that cannot run: an edge to nowhere, a node nothing reaches, a graph with no end.</p></div>
-<div class="member" id="moonstate-builder-dead_end_cycles"><pre class="sig"><code>pub fn[S, U] Builder::dead_end_cycles(Self[S, U]) -&gt; Array[String]</code></pre><p>Detect nodes that have no static path to any terminal exit node (dead-end cycles). Returns the names of trapped nodes; empty means every node can statically reach an exit. Graphs with dynamic conditional branches are treated conservatively and return <code>[]</code>.</p></div>
-<div class="member" id="moonstate-builder-edge"><pre class="sig"><code>pub fn[S, U] Builder::edge(Self[S, U], String, String) -&gt; Self[S, U]</code></pre><p>Run <code>to</code> after <code>from</code>, unconditionally.</p></div>
-<div class="member" id="moonstate-builder-entry"><pre class="sig"><code>pub fn[S, U] Builder::entry(Self[S, U], String) -&gt; Self[S, U]</code></pre><p>Make <code>name</code> the node a run starts at. Without it a graph of exactly one node starts there, and anything larger is refused.</p></div>
-<div class="member" id="moonstate-builder-join"><pre class="sig"><code>pub fn[S, U] Builder::join(Self[S, U], Array[String], String) -&gt; Self[S, U]</code></pre><p>Run <code>to</code> once every node in <code>from</code> has run in the same superstep, and not before: a join is a gate, not just an edge.</p></div>
-<div class="member" id="moonstate-builder-new"><pre class="sig"><code>pub fn[S, U] Builder::new(merge~ : (S, U) -&gt; S, initial~ : S) -&gt; Self[S, U]</code></pre><p>A builder whose state starts at <code>initial</code> and whose every merged write goes through <code>merge</code>. <code>initial</code> is what a run starts from before the input is merged in, so it is the empty state: zeroed counters, empty lists.</p></div>
-<div class="member" id="moonstate-builder-node"><pre class="sig"><code>pub fn[S, U] Builder::node(Self[S, U], String, async (S, Run) -&gt; Array[Step[S, U]], retry? : Retry) -&gt; Self[S, U]</code></pre><p>Add node <code>name</code>. <code>run</code> gets the state and a <code>Run</code> handle and returns the steps it wants applied; <code>retry</code> gives it more than one try.</p></div>
-<div class="member" id="moonstate-builder-routed"><pre class="sig"><code>pub fn[S, U] Builder::routed(Self[S, U], String) -&gt; Self[S, U]</code></pre><p>Declare that <code>name</code> is entered at run time — by a <code>Goto</code>, a <code>Send</code> or a route — rather than by an edge. Without this the compile-time reachability check has no way to tell such a node from dead code, and refuses the graph.</p></div>
-<div class="member" id="moonstate-builder-subgraph"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson, V : @json.ToJson + @json.FromJson, S, U] Builder::subgraph(Self[S, U], String, Graph[T, V], enter~ : (S) -&gt; T, leave~ : (T) -&gt; U, scope? : SubgraphScope) -&gt; Self[S, U]</code></pre></div>
+<div class="member" id="spec-builder-branch"><pre class="sig"><code>pub fn[S, U] Builder::branch(Self[S, U], String, async (S) -&gt; Array[String]) -&gt; Self[S, U]</code></pre><p>Let <code>route</code> decide where to go after <code>from</code>. It is called with the state as merged at the end of the superstep, so it sees what the nodes wrote.</p></div>
+<div class="member" id="spec-builder-compile"><pre class="sig"><code>pub fn[S, U] Builder::compile(Self[S, U], String, saver? : &amp;Saver, store? : &amp;Store, executor? : &amp;Executor, limit? : Int32, clock? : () -&gt; Int64) -&gt; Graph[S, U] raise Refused</code></pre><p>Fold the collected structure into a graph, refusing a definition that cannot run: an edge to nowhere, a node nothing reaches, a graph with no end.</p></div>
+<div class="member" id="spec-builder-dead_end_cycles"><pre class="sig"><code>pub fn[S, U] Builder::dead_end_cycles(Self[S, U]) -&gt; Array[String]</code></pre><p>Detect nodes that have no static path to any terminal exit node (dead-end cycles). Returns the names of trapped nodes; empty means every node can statically reach an exit. Graphs with dynamic conditional branches are treated conservatively and return <code>[]</code>.</p></div>
+<div class="member" id="spec-builder-edge"><pre class="sig"><code>pub fn[S, U] Builder::edge(Self[S, U], String, String) -&gt; Self[S, U]</code></pre><p>Run <code>to</code> after <code>from</code>, unconditionally.</p></div>
+<div class="member" id="spec-builder-entry"><pre class="sig"><code>pub fn[S, U] Builder::entry(Self[S, U], String) -&gt; Self[S, U]</code></pre><p>Make <code>name</code> the node a run starts at. Without it a graph of exactly one node starts there, and anything larger is refused.</p></div>
+<div class="member" id="spec-builder-join"><pre class="sig"><code>pub fn[S, U] Builder::join(Self[S, U], Array[String], String) -&gt; Self[S, U]</code></pre><p>Run <code>to</code> once every node in <code>from</code> has run in the same superstep, and not before: a join is a gate, not just an edge.</p></div>
+<div class="member" id="spec-builder-new"><pre class="sig"><code>pub fn[S, U] Builder::new(merge~ : (S, U) -&gt; S, initial~ : S) -&gt; Self[S, U]</code></pre><p>A builder whose state starts at <code>initial</code> and whose every merged write goes through <code>merge</code>. <code>initial</code> is what a run starts from before the input is merged in, so it is the empty state: zeroed counters, empty lists.</p></div>
+<div class="member" id="spec-builder-node"><pre class="sig"><code>pub fn[S, U] Builder::node(Self[S, U], String, async (S, Run) -&gt; Array[Step[S, U]], retry? : Retry) -&gt; Self[S, U]</code></pre><p>Add node <code>name</code>. <code>run</code> gets the state and a <code>Run</code> handle and returns the steps it wants applied; <code>retry</code> gives it more than one try.</p></div>
+<div class="member" id="spec-builder-routed"><pre class="sig"><code>pub fn[S, U] Builder::routed(Self[S, U], String) -&gt; Self[S, U]</code></pre><p>Declare that <code>name</code> is entered at run time — by a <code>Goto</code>, a <code>Send</code> or a route — rather than by an edge. Without this the compile-time reachability check has no way to tell such a node from dead code, and refuses the graph.</p></div>
+<div class="member" id="spec-builder-subgraph"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson, V : @json.ToJson + @json.FromJson, S, U] Builder::subgraph(Self[S, U], String, Graph[T, V], enter~ : (S) -&gt; T, leave~ : (T) -&gt; U, scope? : SubgraphScope) -&gt; Self[S, U]</code></pre></div>
 </article>
-<article id="moonstate-cachepolicy"><h3><span class="kind">struct</span> CachePolicy</h3>
+<article id="spec-cachepolicy"><h3><span class="kind">struct</span> CachePolicy</h3>
 <p>Deterministic node result cache policy with optional TTL in milliseconds.</p>
 <pre class="sig"><code>pub struct CachePolicy[K, V] {
   ttl_ms : Int64
@@ -192,13 +254,13 @@
   mut hits : Int32
   mut misses : Int32
 }</code></pre>
-<div class="member" id="moonstate-cachepolicy-clear"><pre class="sig"><code>pub fn[K, V] CachePolicy::clear(Self[K, V]) -&gt; Unit</code></pre><p>Remove all cached entries and reset counters.</p></div>
-<div class="member" id="moonstate-cachepolicy-get_or_compute"><pre class="sig"><code>pub fn[K : Eq + Hash, V] CachePolicy::get_or_compute(Self[K, V], K, Int64, () -&gt; V) -&gt; V</code></pre><p>Lookup <code>key</code> at timestamp <code>now_ms</code>, computing and caching via <code>compute</code> on a miss or expiry.</p></div>
-<div class="member" id="moonstate-cachepolicy-hits"><pre class="sig"><code>pub fn[K, V] CachePolicy::hits(Self[K, V]) -&gt; Int32</code></pre><p>Total cache hits recorded so far.</p></div>
-<div class="member" id="moonstate-cachepolicy-misses"><pre class="sig"><code>pub fn[K, V] CachePolicy::misses(Self[K, V]) -&gt; Int32</code></pre><p>Total cache misses recorded so far.</p></div>
-<div class="member" id="moonstate-cachepolicy-new"><pre class="sig"><code>pub fn[K : Eq + Hash, V] CachePolicy::new(ttl_ms? : Int64) -&gt; Self[K, V]</code></pre><p>Create a [<code>CachePolicy</code>]; <code>ttl_ms &lt;= 0</code> means entries never expire.</p></div>
+<div class="member" id="spec-cachepolicy-clear"><pre class="sig"><code>pub fn[K, V] CachePolicy::clear(Self[K, V]) -&gt; Unit</code></pre><p>Remove all cached entries and reset counters.</p></div>
+<div class="member" id="spec-cachepolicy-get_or_compute"><pre class="sig"><code>pub fn[K : Eq + Hash, V] CachePolicy::get_or_compute(Self[K, V], K, Int64, () -&gt; V) -&gt; V</code></pre><p>Lookup <code>key</code> at timestamp <code>now_ms</code>, computing and caching via <code>compute</code> on a miss or expiry.</p></div>
+<div class="member" id="spec-cachepolicy-hits"><pre class="sig"><code>pub fn[K, V] CachePolicy::hits(Self[K, V]) -&gt; Int32</code></pre><p>Total cache hits recorded so far.</p></div>
+<div class="member" id="spec-cachepolicy-misses"><pre class="sig"><code>pub fn[K, V] CachePolicy::misses(Self[K, V]) -&gt; Int32</code></pre><p>Total cache misses recorded so far.</p></div>
+<div class="member" id="spec-cachepolicy-new"><pre class="sig"><code>pub fn[K : Eq + Hash, V] CachePolicy::new(ttl_ms? : Int64) -&gt; Self[K, V]</code></pre><p>Create a [<code>CachePolicy</code>]; <code>ttl_ms &lt;= 0</code> means entries never expire.</p></div>
 </article>
-<article id="moonstate-checkpoint"><h3><span class="kind">struct</span> Checkpoint</h3>
+<article id="spec-checkpoint"><h3><span class="kind">struct</span> Checkpoint</h3>
 <p>One durable point in a thread&#x27;s run: the state after <code>step</code> supersteps, the tasks the next superstep will run, and the writes already collected for them. A <code>Saver</code> stores these verbatim; the engine is the only thing that reads the state back into its own type.</p>
 <pre class="sig"><code>pub(all) struct Checkpoint {
   thread : String
@@ -213,41 +275,41 @@
   writes : Array[TaskWrite]?
 }</code></pre>
 <dl class="fields"><dt><code>id</code></dt><dd><p> Unique within the thread, and ordered by the saver.</p></dd><dt><code>parent</code></dt><dd><p> The checkpoint this one was written on top of, or <code>None</code> for the first.</p></dd><dt><code>seq</code></dt><dd><p> How many checkpoints the thread had written before this one. <code>id</code> is derived from it, so an <code>update</code> that forks the thread does not collide with the checkpoints it forked away from.</p></dd><dt><code>step</code></dt><dd><p> The superstep this checkpoint is about to run.</p></dd><dt><code>state</code></dt><dd><p> The whole state, encoded.</p></dd><dt><code>pending</code></dt><dd><p> The tasks of the next superstep, in the order their writes will be merged.</p></dd><dt><code>interrupt</code></dt><dd><p> Set when the superstep was cut short by <code>Step::Interrupt</code>.</p></dd><dt><code>writes</code></dt><dd><p> The writes recorded for this checkpoint&#x27;s tasks. A saver fills this in when it reads the checkpoint back; it is never part of what <code>put</code> stores.</p></dd></dl>
-<div class="member" id="moonstate-checkpoint-decode_binary"><pre class="sig"><code>pub fn Checkpoint::decode_binary(BytesView) -&gt; Self raise GraphError</code></pre><p>Decode a checkpoint from a <code>moonfory</code> binary frame.</p></div>
-<div class="member" id="moonstate-checkpoint-encode_binary"><pre class="sig"><code>pub fn Checkpoint::encode_binary(Self) -&gt; Bytes raise GraphError</code></pre><p>Encode a checkpoint into a <code>moonfory</code> binary frame.</p></div>
-<div class="member" id="moonstate-checkpoint-from_json"><pre class="sig"><code>pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
-<div class="member" id="moonstate-checkpoint-to_json"><pre class="sig"><code>pub fn Checkpoint::to_json(Self) -&gt; @json.Json</code></pre></div>
+<div class="member" id="spec-checkpoint-decode_binary"><pre class="sig"><code>pub fn Checkpoint::decode_binary(BytesView) -&gt; Self raise GraphError</code></pre><p>Decode a checkpoint from a <code>moonfory</code> binary frame.</p></div>
+<div class="member" id="spec-checkpoint-encode_binary"><pre class="sig"><code>pub fn Checkpoint::encode_binary(Self) -&gt; Bytes raise GraphError</code></pre><p>Encode a checkpoint into a <code>moonfory</code> binary frame.</p></div>
+<div class="member" id="spec-checkpoint-from_json"><pre class="sig"><code>pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
+<div class="member" id="spec-checkpoint-to_json"><pre class="sig"><code>pub fn Checkpoint::to_json(Self) -&gt; @json.Json</code></pre></div>
 </article>
-<article id="moonstate-checkpointlimits"><h3><span class="kind">struct</span> CheckpointLimits</h3>
+<article id="spec-checkpointlimits"><h3><span class="kind">struct</span> CheckpointLimits</h3>
 <p>Workflow runtime limits governing payload size and ClaimCheck offloading.</p>
 <pre class="sig"><code>pub(all) struct CheckpointLimits {
   max_payload_bytes : Int64
   claim_check_threshold_bytes : Int64
 }</code></pre>
-<div class="member" id="moonstate-checkpointlimits-check_payload"><pre class="sig"><code>pub fn CheckpointLimits::check_payload(Self, Payload) -&gt; Unit raise GraphError</code></pre><p>Enforce <code>max_payload_bytes</code> against a [<code>Payload</code>], raising <code>GraphError::Backend</code> on overflow.</p></div>
-<div class="member" id="moonstate-checkpointlimits-merge"><pre class="sig"><code>pub fn CheckpointLimits::merge(Self, Self) -&gt; Self</code></pre><p>Merge an override <code>CheckpointLimits</code> on top of <code>self</code> (positive overrides win).</p></div>
+<div class="member" id="spec-checkpointlimits-check_payload"><pre class="sig"><code>pub fn CheckpointLimits::check_payload(Self, Payload) -&gt; Unit raise GraphError</code></pre><p>Enforce <code>max_payload_bytes</code> against a [<code>Payload</code>], raising <code>GraphError::Backend</code> on overflow.</p></div>
+<div class="member" id="spec-checkpointlimits-merge"><pre class="sig"><code>pub fn CheckpointLimits::merge(Self, Self) -&gt; Self</code></pre><p>Merge an override <code>CheckpointLimits</code> on top of <code>self</code> (positive overrides win).</p></div>
 </article>
-<article id="moonstate-codec"><h3><span class="kind">struct</span> Codec</h3>
+<article id="spec-codec"><h3><span class="kind">struct</span> Codec</h3>
 <p>Open serialization adapter decoupling state graphs from JSON-only storage.</p>
 <pre class="sig"><code>pub struct Codec[T] {
   encode_fn : (T) -&gt; Payload raise GraphError
   decode_fn : (Payload) -&gt; T raise GraphError
 }</code></pre>
-<div class="member" id="moonstate-codec-decode"><pre class="sig"><code>pub fn[T] Codec::decode(Self[T], Payload) -&gt; T raise GraphError</code></pre><p>Decode a typed value from a [<code>Payload</code>].</p></div>
-<div class="member" id="moonstate-codec-encode"><pre class="sig"><code>pub fn[T] Codec::encode(Self[T], T) -&gt; Payload raise GraphError</code></pre><p>Encode a typed value into a [<code>Payload</code>].</p></div>
-<div class="member" id="moonstate-codec-new"><pre class="sig"><code>pub fn[T] Codec::new(encode~ : (T) -&gt; Payload raise GraphError, decode~ : (Payload) -&gt; T raise GraphError) -&gt; Self[T]</code></pre><p>Construct a custom [<code>Codec</code>] from encode and decode closures.</p></div>
+<div class="member" id="spec-codec-decode"><pre class="sig"><code>pub fn[T] Codec::decode(Self[T], Payload) -&gt; T raise GraphError</code></pre><p>Decode a typed value from a [<code>Payload</code>].</p></div>
+<div class="member" id="spec-codec-encode"><pre class="sig"><code>pub fn[T] Codec::encode(Self[T], T) -&gt; Payload raise GraphError</code></pre><p>Encode a typed value into a [<code>Payload</code>].</p></div>
+<div class="member" id="spec-codec-new"><pre class="sig"><code>pub fn[T] Codec::new(encode~ : (T) -&gt; Payload raise GraphError, decode~ : (Payload) -&gt; T raise GraphError) -&gt; Self[T]</code></pre><p>Construct a custom [<code>Codec</code>] from encode and decode closures.</p></div>
 </article>
-<article id="moonstate-command"><h3><span class="kind">struct</span> Command</h3>
+<article id="spec-command"><h3><span class="kind">struct</span> Command</h3>
 <p>Combined node return value bundling an optional state update, next node jump, and fan-out sends into one value that lowers to <code>Array[Step[S, U]]</code>.</p>
 <pre class="sig"><code>pub(all) struct Command[S, U] {
   update : U?
   goto : String?
   sends : Array[(String, S)]
 }</code></pre>
-<div class="member" id="moonstate-command-new"><pre class="sig"><code>pub fn[S, U] Command::new(update? : U, goto? : String, sends? : Array[(String, S)]) -&gt; Self[S, U]</code></pre><p>Build a <code>Command</code> with optional update, goto target, and fan-out sends.</p></div>
-<div class="member" id="moonstate-command-to_steps"><pre class="sig"><code>pub fn[S, U] Command::to_steps(Self[S, U]) -&gt; Array[Step[S, U]]</code></pre><p>Lower a <code>Command</code> into ordered <code>Step</code>s (<code>Write</code>, then <code>Send</code>s, then <code>Goto</code>).</p></div>
+<div class="member" id="spec-command-new"><pre class="sig"><code>pub fn[S, U] Command::new(update? : U, goto? : String, sends? : Array[(String, S)]) -&gt; Self[S, U]</code></pre><p>Build a <code>Command</code> with optional update, goto target, and fan-out sends.</p></div>
+<div class="member" id="spec-command-to_steps"><pre class="sig"><code>pub fn[S, U] Command::to_steps(Self[S, U]) -&gt; Array[Step[S, U]]</code></pre><p>Lower a <code>Command</code> into ordered <code>Step</code>s (<code>Write</code>, then <code>Send</code>s, then <code>Goto</code>).</p></div>
 </article>
-<article id="moonstate-context"><h3><span class="kind">struct</span> Context</h3>
+<article id="spec-context"><h3><span class="kind">struct</span> Context</h3>
 <p>What an entrypoint hands its body: the run it belongs to, and the machinery a task call needs. One context per attempt; <code>call</code> advances it, which is how a replayed run lines its calls up with the recorded ones.</p>
 <pre class="sig"><code>pub struct Context {
   run : Run
@@ -257,27 +319,27 @@
   mut index : Int32
   recorded : Map[String, @json.Json]
 }</code></pre>
-<div class="member" id="moonstate-context-index"><pre class="sig"><code>pub fn Context::index(Self) -&gt; Int32</code></pre><p>How many task calls this attempt has made so far.</p></div>
-<div class="member" id="moonstate-context-run"><pre class="sig"><code>pub fn Context::run(Self) -&gt; Run</code></pre><p>The run this entrypoint belongs to.</p></div>
+<div class="member" id="spec-context-index"><pre class="sig"><code>pub fn Context::index(Self) -&gt; Int32</code></pre><p>How many task calls this attempt has made so far.</p></div>
+<div class="member" id="spec-context-run"><pre class="sig"><code>pub fn Context::run(Self) -&gt; Run</code></pre><p>The run this entrypoint belongs to.</p></div>
 </article>
-<article id="moonstate-decision"><h3><span class="kind">enum</span> Decision</h3>
+<article id="spec-decision"><h3><span class="kind">enum</span> Decision</h3>
 <p>Typed human-in-the-loop decision returned when resuming an interrupt.</p>
 <pre class="sig"><code>pub(all) enum Decision[T] {
   Approve
   Edit(T)
   Reject(reason~ : String)
 }</code></pre>
-<div class="member" id="moonstate-decision-from_json"><pre class="sig"><code>pub fn[T : @json.FromJson] Decision::from_json(@json.Json) -&gt; Self[T] raise GraphError</code></pre><p>Decode a typed [<code>Decision</code>] from JSON carried by <code>Run::answer</code>.</p></div>
-<div class="member" id="moonstate-decision-to_json"><pre class="sig"><code>pub fn[T : @json.ToJson] Decision::to_json(Self[T]) -&gt; @json.Json</code></pre><p>Encode a typed [<code>Decision</code>] into JSON for transport through <code>resume_with</code>.</p></div>
+<div class="member" id="spec-decision-from_json"><pre class="sig"><code>pub fn[T : @json.FromJson] Decision::from_json(@json.Json) -&gt; Self[T] raise GraphError</code></pre><p>Decode a typed [<code>Decision</code>] from JSON carried by <code>Run::answer</code>.</p></div>
+<div class="member" id="spec-decision-to_json"><pre class="sig"><code>pub fn[T : @json.ToJson] Decision::to_json(Self[T]) -&gt; @json.Json</code></pre><p>Encode a typed [<code>Decision</code>] into JSON for transport through <code>resume_with</code>.</p></div>
 </article>
-<article id="moonstate-done"><h3><span class="kind">struct</span> Done</h3>
+<article id="spec-done"><h3><span class="kind">struct</span> Done</h3>
 <p>What an executor reports back for one work item. Exactly one of <code>values</code> and <code>error</code> is set: a failed node&#x27;s error travels as text, because the executor may not share a process with the graph that would have to match on it.</p>
 <pre class="sig"><code>pub(all) struct Done {
   values : Array[@json.Json]?
   error : String?
 }</code></pre>
 </article>
-<article id="moonstate-entrypoint"><h3><span class="kind">struct</span> Entrypoint</h3>
+<article id="spec-entrypoint"><h3><span class="kind">struct</span> Entrypoint</h3>
 <p>A graph built from one function: the function is the only node, and every <code>Task::call</code> inside it is a durable step of that node.</p>
 <pre class="sig"><code>pub struct Entrypoint[I, O] {
   graph : Graph[Frame, Frame]
@@ -285,17 +347,17 @@
   decode : (@json.Json) -&gt; O raise GraphError
 }</code></pre>
 </article>
-<article id="moonstate-ephemeral"><h3><span class="kind">struct</span> Ephemeral</h3>
+<article id="spec-ephemeral"><h3><span class="kind">struct</span> Ephemeral</h3>
 <p>Ephemeral channel: holds a value only for the duration of one superstep.</p>
 <pre class="sig"><code>pub struct Ephemeral[T] {
   mut value : T?
 }</code></pre>
-<div class="member" id="moonstate-ephemeral-finish_step"><pre class="sig"><code>pub fn[T] Ephemeral::finish_step(Self[T]) -&gt; Unit</code></pre><p>Clear the channel at the end of the superstep.</p></div>
-<div class="member" id="moonstate-ephemeral-get"><pre class="sig"><code>pub fn[T] Ephemeral::get(Self[T]) -&gt; T?</code></pre><p>Read the current ephemeral value.</p></div>
-<div class="member" id="moonstate-ephemeral-new"><pre class="sig"><code>pub fn[T] Ephemeral::new() -&gt; Self[T]</code></pre><p>Create an empty [<code>Ephemeral</code>] channel.</p></div>
-<div class="member" id="moonstate-ephemeral-set"><pre class="sig"><code>pub fn[T] Ephemeral::set(Self[T], T) -&gt; Unit</code></pre><p>Set the ephemeral value for the current superstep.</p></div>
+<div class="member" id="spec-ephemeral-finish_step"><pre class="sig"><code>pub fn[T] Ephemeral::finish_step(Self[T]) -&gt; Unit</code></pre><p>Clear the channel at the end of the superstep.</p></div>
+<div class="member" id="spec-ephemeral-get"><pre class="sig"><code>pub fn[T] Ephemeral::get(Self[T]) -&gt; T?</code></pre><p>Read the current ephemeral value.</p></div>
+<div class="member" id="spec-ephemeral-new"><pre class="sig"><code>pub fn[T] Ephemeral::new() -&gt; Self[T]</code></pre><p>Create an empty [<code>Ephemeral</code>] channel.</p></div>
+<div class="member" id="spec-ephemeral-set"><pre class="sig"><code>pub fn[T] Ephemeral::set(Self[T], T) -&gt; Unit</code></pre><p>Set the ephemeral value for the current superstep.</p></div>
 </article>
-<article id="moonstate-event"><h3><span class="kind">enum</span> Event</h3>
+<article id="spec-event"><h3><span class="kind">enum</span> Event</h3>
 <p>What a run reports while it happens. The stream modes of a graph engine are one type here: the caller takes the variants it needs and ignores the rest.</p>
 <pre class="sig"><code>pub(all) enum Event[S, U] {
   Values(S)
@@ -307,16 +369,16 @@
 }</code></pre>
 <dl class="fields"><dt><code>Values</code></dt><dd><p> The whole state after a superstep.</p></dd><dt><code>Updates</code></dt><dd><p> One node&#x27;s write, as it is folded in. Several arrive per superstep.</p></dd><dt><code>Custom</code></dt><dd><p> Whatever a node passed to <code>Run::emit</code>.</p></dd><dt><code>Started</code></dt><dd><p> A node has been handed to the executor.</p></dd><dt><code>Finished</code></dt><dd><p> A node finished and its steps are about to be applied.</p></dd><dt><code>Interrupted</code></dt><dd><p> The run stopped and is waiting for <code>resume</code> with this value.</p></dd></dl>
 </article>
-<article id="moonstate-frame"><h3><span class="kind">struct</span> Frame</h3>
+<article id="spec-frame"><h3><span class="kind">struct</span> Frame</h3>
 <p>The state a functional graph runs on: the input the entrypoint was called with, and the value it returned. Keeping both as JSON is what makes a half-finished entrypoint resumable — the input is still there to replay from.</p>
 <pre class="sig"><code>pub(all) struct Frame {
   input : @json.Json
   output : @json.Json?
 }</code></pre>
-<div class="member" id="moonstate-frame-from_json"><pre class="sig"><code>pub fn Frame::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
-<div class="member" id="moonstate-frame-to_json"><pre class="sig"><code>pub fn Frame::to_json(Self) -&gt; @json.Json</code></pre></div>
+<div class="member" id="spec-frame-from_json"><pre class="sig"><code>pub fn Frame::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
+<div class="member" id="spec-frame-to_json"><pre class="sig"><code>pub fn Frame::to_json(Self) -&gt; @json.Json</code></pre></div>
 </article>
-<article id="moonstate-graph"><h3><span class="kind">struct</span> Graph</h3>
+<article id="spec-graph"><h3><span class="kind">struct</span> Graph</h3>
 <p>A compiled graph: the nodes, the edges between them, and the three services a run leans on — a saver for checkpoints, a store for long-term memory, and an executor for where the nodes run. Everything structural was checked in <code>compile</code>, so a run only fails for reasons the run itself discovers.</p>
 <pre class="sig"><code>pub struct Graph[S, U] {
   name : String
@@ -333,17 +395,17 @@
   limit : Int32
   clock : () -&gt; Int64
 }</code></pre>
-<div class="member" id="moonstate-graph-limit"><pre class="sig"><code>pub fn[S, U] Graph::limit(Self[S, U]) -&gt; Int32</code></pre><p>The superstep bound this graph was compiled with.</p></div>
-<div class="member" id="moonstate-graph-name"><pre class="sig"><code>pub fn[S, U] Graph::name(Self[S, U]) -&gt; String</code></pre></div>
+<div class="member" id="spec-graph-limit"><pre class="sig"><code>pub fn[S, U] Graph::limit(Self[S, U]) -&gt; Int32</code></pre><p>The superstep bound this graph was compiled with.</p></div>
+<div class="member" id="spec-graph-name"><pre class="sig"><code>pub fn[S, U] Graph::name(Self[S, U]) -&gt; String</code></pre></div>
 </article>
-<article id="moonstate-interruptreq"><h3><span class="kind">struct</span> InterruptReq</h3>
+<article id="spec-interruptreq"><h3><span class="kind">struct</span> InterruptReq</h3>
 <p>Structured typed interrupt request emitted by a node for human review.</p>
 <pre class="sig"><code>pub(all) struct InterruptReq[Req] {
   id : String
   payload : Req
 }</code></pre>
 </article>
-<article id="moonstate-item"><h3><span class="kind">struct</span> Item</h3>
+<article id="spec-item"><h3><span class="kind">struct</span> Item</h3>
 <p>One remembered value: a space, a key inside it, and the value itself.</p>
 <pre class="sig"><code>pub(all) struct Item {
   space : Array[String]
@@ -351,33 +413,33 @@
   value : @json.Json
 }</code></pre>
 </article>
-<article id="moonstate-lastvalue"><h3><span class="kind">struct</span> LastValue</h3>
+<article id="spec-lastvalue"><h3><span class="kind">struct</span> LastValue</h3>
 <p>Single-writer state channel: rejects concurrent writes within the same superstep so conflicting parallel branches fail deterministically.</p>
 <pre class="sig"><code>pub struct LastValue[T] {
   mut current : T?
   mut step_writes : Int32
 }</code></pre>
-<div class="member" id="moonstate-lastvalue-finish_step"><pre class="sig"><code>pub fn[T] LastValue::finish_step(Self[T]) -&gt; Unit</code></pre><p>Reset the per-superstep write counter at superstep boundary.</p></div>
-<div class="member" id="moonstate-lastvalue-get"><pre class="sig"><code>pub fn[T] LastValue::get(Self[T]) -&gt; T?</code></pre><p>Read the current channel value, if any.</p></div>
-<div class="member" id="moonstate-lastvalue-new"><pre class="sig"><code>pub fn[T] LastValue::new(initial? : T) -&gt; Self[T]</code></pre><p>Create an empty [<code>LastValue</code>] channel.</p></div>
-<div class="member" id="moonstate-lastvalue-write"><pre class="sig"><code>pub fn[T] LastValue::write(Self[T], T) -&gt; Unit raise GraphError</code></pre><p>Write a value during the current superstep; raises <code>NodeFailed</code> on a second write before [<code>LastValue::finish_step</code>] is called.</p></div>
+<div class="member" id="spec-lastvalue-finish_step"><pre class="sig"><code>pub fn[T] LastValue::finish_step(Self[T]) -&gt; Unit</code></pre><p>Reset the per-superstep write counter at superstep boundary.</p></div>
+<div class="member" id="spec-lastvalue-get"><pre class="sig"><code>pub fn[T] LastValue::get(Self[T]) -&gt; T?</code></pre><p>Read the current channel value, if any.</p></div>
+<div class="member" id="spec-lastvalue-new"><pre class="sig"><code>pub fn[T] LastValue::new(initial? : T) -&gt; Self[T]</code></pre><p>Create an empty [<code>LastValue</code>] channel.</p></div>
+<div class="member" id="spec-lastvalue-write"><pre class="sig"><code>pub fn[T] LastValue::write(Self[T], T) -&gt; Unit raise GraphError</code></pre><p>Write a value during the current superstep; raises <code>NodeFailed</code> on a second write before [<code>LastValue::finish_step</code>] is called.</p></div>
 </article>
-<article id="moonstate-memorysaver"><h3><span class="kind">struct</span> MemorySaver</h3>
+<article id="spec-memorysaver"><h3><span class="kind">struct</span> MemorySaver</h3>
 <p>A saver that keeps everything in memory: enough for a run that has to survive a failed node, not the process it runs in.</p>
 <pre class="sig"><code>pub struct MemorySaver {
   threads : Map[String, Array[Checkpoint]]
   writes : Map[String, Array[TaskWrite]]
 }</code></pre>
-<div class="member" id="moonstate-memorysaver-new"><pre class="sig"><code>pub fn MemorySaver::new() -&gt; Self</code></pre></div>
+<div class="member" id="spec-memorysaver-new"><pre class="sig"><code>pub fn MemorySaver::new() -&gt; Self</code></pre></div>
 </article>
-<article id="moonstate-memorystore"><h3><span class="kind">struct</span> MemoryStore</h3>
+<article id="spec-memorystore"><h3><span class="kind">struct</span> MemoryStore</h3>
 <p>A store that keeps everything in memory, for tests and for short-lived processes.</p>
 <pre class="sig"><code>pub struct MemoryStore {
   items : Map[String, Item]
 }</code></pre>
-<div class="member" id="moonstate-memorystore-new"><pre class="sig"><code>pub fn MemoryStore::new() -&gt; Self</code></pre></div>
+<div class="member" id="spec-memorystore-new"><pre class="sig"><code>pub fn MemoryStore::new() -&gt; Self</code></pre></div>
 </article>
-<article id="moonstate-payload"><h3><span class="kind">enum</span> Payload</h3>
+<article id="spec-payload"><h3><span class="kind">enum</span> Payload</h3>
 <p>Four-state polymorphic checkpoint payload: avoids forcing large binary or in-process tensor states through JSON text encoding, and supports offloading oversized values to an external URI via <code>ClaimCheck</code>.</p>
 <pre class="sig"><code>pub(all) enum Payload {
   InMemory(String)
@@ -387,29 +449,29 @@
   ClaimCheck(uri~ : String, digest~ : String, bytes~ : Int64)
 }</code></pre>
 <dl class="fields"><dt><code>InMemory</code></dt><dd><p>Opaque in-process slot key (zero serialization overhead).</p></dd><dt><code>RawBytes</code></dt><dd><p>Raw binary bytes.</p></dd><dt><code>Fory</code></dt><dd><p><code>moonfory</code> binary-encoded frame.</p></dd><dt><code>Json</code></dt><dd><p>Canonical JSON value (compatible with legacy checkpoints).</p></dd><dt><code>ClaimCheck</code></dt><dd><p>External large-object reference with integrity digest and byte length.</p></dd></dl>
-<div class="member" id="moonstate-payload-byte_size"><pre class="sig"><code>pub fn Payload::byte_size(Self) -&gt; Int64</code></pre><p>Return the approximate byte size of this [<code>Payload</code>].</p></div>
-<div class="member" id="moonstate-payload-is_claim_check"><pre class="sig"><code>pub fn Payload::is_claim_check(Self) -&gt; Bool</code></pre><p>Return <code>true</code> when this [<code>Payload</code>] is an offloaded <code>ClaimCheck</code> reference.</p></div>
+<div class="member" id="spec-payload-byte_size"><pre class="sig"><code>pub fn Payload::byte_size(Self) -&gt; Int64</code></pre><p>Return the approximate byte size of this [<code>Payload</code>].</p></div>
+<div class="member" id="spec-payload-is_claim_check"><pre class="sig"><code>pub fn Payload::is_claim_check(Self) -&gt; Bool</code></pre><p>Return <code>true</code> when this [<code>Payload</code>] is an offloaded <code>ClaimCheck</code> reference.</p></div>
 </article>
-<article id="moonstate-pending"><h3><span class="kind">struct</span> Pending</h3>
+<article id="spec-pending"><h3><span class="kind">struct</span> Pending</h3>
 <p>A node queued for a superstep, as a checkpoint records it. <code>input</code> is the state the node is handed: absent means the state as merged at that point, present means a <code>Send</code> gave it its own.</p>
 <pre class="sig"><code>pub(all) struct Pending {
   node : String
   input : @json.Json?
 }</code></pre>
-<div class="member" id="moonstate-pending-from_json"><pre class="sig"><code>pub fn Pending::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
-<div class="member" id="moonstate-pending-to_json"><pre class="sig"><code>pub fn Pending::to_json(Self) -&gt; @json.Json</code></pre></div>
+<div class="member" id="spec-pending-from_json"><pre class="sig"><code>pub fn Pending::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
+<div class="member" id="spec-pending-to_json"><pre class="sig"><code>pub fn Pending::to_json(Self) -&gt; @json.Json</code></pre></div>
 </article>
-<article id="moonstate-retry"><h3><span class="kind">struct</span> Retry</h3>
+<article id="spec-retry"><h3><span class="kind">struct</span> Retry</h3>
 <p>How often a node is tried before its failure ends the run, and how long to wait between tries. <code>attempts</code> counts the first try: <code>attempts</code> of 1 means no retry at all.</p>
 <pre class="sig"><code>pub(all) struct Retry {
   attempts : Int32
   delay : Int32
 }</code></pre>
-<div class="member" id="moonstate-retry-backoff"><pre class="sig"><code>pub fn Retry::backoff(Self) -&gt; @moonward.Backoff</code></pre><p>Convert this retry policy to a <code>@moonward.Backoff</code> with fixed step delay.</p></div>
-<div class="member" id="moonstate-retry-delay_for"><pre class="sig"><code>pub fn Retry::delay_for(Self, Int32) -&gt; Int32</code></pre><p>Delay in milliseconds before the given retry attempt, computed via <code>@moonward.Backoff</code>.</p></div>
-<div class="member" id="moonstate-retry-should_retry"><pre class="sig"><code>pub fn Retry::should_retry(Self, Error, Int32) -&gt; Bool</code></pre><p>Return <code>true</code> when <code>error</code> should be retried (never retries <code>Refused</code>).</p></div>
+<div class="member" id="spec-retry-backoff"><pre class="sig"><code>pub fn Retry::backoff(Self) -&gt; @moonward.Backoff</code></pre><p>Convert this retry policy to a <code>@moonward.Backoff</code> with fixed step delay.</p></div>
+<div class="member" id="spec-retry-delay_for"><pre class="sig"><code>pub fn Retry::delay_for(Self, Int32) -&gt; Int32</code></pre><p>Delay in milliseconds before the given retry attempt, computed via <code>@moonward.Backoff</code>.</p></div>
+<div class="member" id="spec-retry-should_retry"><pre class="sig"><code>pub fn Retry::should_retry(Self, Error, Int32) -&gt; Bool</code></pre><p>Return <code>true</code> when <code>error</code> should be retried (never retries <code>Refused</code>).</p></div>
 </article>
-<article id="moonstate-run"><h3><span class="kind">struct</span> Run</h3>
+<article id="spec-run"><h3><span class="kind">struct</span> Run</h3>
 <p>What a node is handed besides the state: which thread it belongs to, which superstep it is running in, where to put long-term memory, how to report progress, and how to stop.  A run handle belongs to one task. Calling <code>cancel</code> on it stops the thread at the next superstep boundary — never in the middle of a node, so what a node wrote before asking to stop is kept.</p>
 <pre class="sig"><code>pub struct Run {
   thread : String
@@ -422,20 +484,20 @@
   emit : (@json.Json) -&gt; Unit
   writes : Array[TaskWrite]
 }</code></pre>
-<div class="member" id="moonstate-run-answer"><pre class="sig"><code>pub fn Run::answer(Self) -&gt; @json.Json?</code></pre><p>The answer <code>resume</code> was called with, for the node that asked for it.</p></div>
-<div class="member" id="moonstate-run-bind_cancel_token"><pre class="sig"><code>pub fn Run::bind_cancel_token(Self, @moonsync.CancelToken) -&gt; Unit</code></pre><p>Bind a <code>moonsync.CancelToken</code> to this <code>Run</code> so cancelling the token (or any ancestor) immediately requests superstep cancellation.</p></div>
-<div class="member" id="moonstate-run-cancel"><pre class="sig"><code>pub fn Run::cancel(Self) -&gt; Unit</code></pre><p>Ask the thread to stop at the next superstep boundary.</p></div>
-<div class="member" id="moonstate-run-checkpoint"><pre class="sig"><code>pub fn Run::checkpoint(Self) -&gt; String</code></pre><p>The checkpoint this superstep&#x27;s writes are filed under. A node that keeps its own progress in <code>Saver::put_writes</code> needs it.</p></div>
-<div class="member" id="moonstate-run-decision"><pre class="sig"><code>pub fn[Res : @json.FromJson] Run::decision(Self) -&gt; Decision[Res]? raise GraphError</code></pre><p>Read a typed [<code>Decision</code>] from <code>Run::answer</code>, or <code>None</code> when not yet resumed.</p></div>
-<div class="member" id="moonstate-run-emit"><pre class="sig"><code>pub fn Run::emit(Self, @json.Json) -&gt; Unit</code></pre><p>Report progress to whoever is streaming this run. Does nothing when nobody is.</p></div>
-<div class="member" id="moonstate-run-is_cancelled"><pre class="sig"><code>pub fn Run::is_cancelled(Self) -&gt; Bool</code></pre></div>
-<div class="member" id="moonstate-run-saver"><pre class="sig"><code>pub fn Run::saver(Self) -&gt; &amp;Saver?</code></pre><p>The saver the graph was compiled with, if any. A node that runs another graph hands it on, so the child&#x27;s checkpoints land next to the parent&#x27;s.</p></div>
-<div class="member" id="moonstate-run-step"><pre class="sig"><code>pub fn Run::step(Self) -&gt; Int32</code></pre><p>The superstep this task belongs to, counting from zero.</p></div>
-<div class="member" id="moonstate-run-store"><pre class="sig"><code>pub fn Run::store(Self) -&gt; &amp;Store?</code></pre><p>The long-term store the graph was compiled with, if any.</p></div>
-<div class="member" id="moonstate-run-thread"><pre class="sig"><code>pub fn Run::thread(Self) -&gt; String</code></pre></div>
-<div class="member" id="moonstate-run-writes"><pre class="sig"><code>pub fn Run::writes(Self) -&gt; Array[TaskWrite]</code></pre><p>The writes already recorded for this checkpoint&#x27;s tasks. A node that runs other durable steps itself — the functional form does — reads them back here to skip work a crashed run had already finished.</p></div>
+<div class="member" id="spec-run-answer"><pre class="sig"><code>pub fn Run::answer(Self) -&gt; @json.Json?</code></pre><p>The answer <code>resume</code> was called with, for the node that asked for it.</p></div>
+<div class="member" id="spec-run-bind_cancel_token"><pre class="sig"><code>pub fn Run::bind_cancel_token(Self, @moonsync.CancelToken) -&gt; Unit</code></pre><p>Bind a <code>moonsync.CancelToken</code> to this <code>Run</code> so cancelling the token (or any ancestor) immediately requests superstep cancellation.</p></div>
+<div class="member" id="spec-run-cancel"><pre class="sig"><code>pub fn Run::cancel(Self) -&gt; Unit</code></pre><p>Ask the thread to stop at the next superstep boundary.</p></div>
+<div class="member" id="spec-run-checkpoint"><pre class="sig"><code>pub fn Run::checkpoint(Self) -&gt; String</code></pre><p>The checkpoint this superstep&#x27;s writes are filed under. A node that keeps its own progress in <code>Saver::put_writes</code> needs it.</p></div>
+<div class="member" id="spec-run-decision"><pre class="sig"><code>pub fn[Res : @json.FromJson] Run::decision(Self) -&gt; Decision[Res]? raise GraphError</code></pre><p>Read a typed [<code>Decision</code>] from <code>Run::answer</code>, or <code>None</code> when not yet resumed.</p></div>
+<div class="member" id="spec-run-emit"><pre class="sig"><code>pub fn Run::emit(Self, @json.Json) -&gt; Unit</code></pre><p>Report progress to whoever is streaming this run. Does nothing when nobody is.</p></div>
+<div class="member" id="spec-run-is_cancelled"><pre class="sig"><code>pub fn Run::is_cancelled(Self) -&gt; Bool</code></pre></div>
+<div class="member" id="spec-run-saver"><pre class="sig"><code>pub fn Run::saver(Self) -&gt; &amp;Saver?</code></pre><p>The saver the graph was compiled with, if any. A node that runs another graph hands it on, so the child&#x27;s checkpoints land next to the parent&#x27;s.</p></div>
+<div class="member" id="spec-run-step"><pre class="sig"><code>pub fn Run::step(Self) -&gt; Int32</code></pre><p>The superstep this task belongs to, counting from zero.</p></div>
+<div class="member" id="spec-run-store"><pre class="sig"><code>pub fn Run::store(Self) -&gt; &amp;Store?</code></pre><p>The long-term store the graph was compiled with, if any.</p></div>
+<div class="member" id="spec-run-thread"><pre class="sig"><code>pub fn Run::thread(Self) -&gt; String</code></pre></div>
+<div class="member" id="spec-run-writes"><pre class="sig"><code>pub fn Run::writes(Self) -&gt; Array[TaskWrite]</code></pre><p>The writes already recorded for this checkpoint&#x27;s tasks. A node that runs other durable steps itself — the functional form does — reads them back here to skip work a crashed run had already finished.</p></div>
 </article>
-<article id="moonstate-runconfig"><h3><span class="kind">struct</span> RunConfig</h3>
+<article id="spec-runconfig"><h3><span class="kind">struct</span> RunConfig</h3>
 <p>Layered runtime configuration for a state graph run.</p>
 <pre class="sig"><code>pub(all) struct RunConfig {
   recursion_limit : Int32
@@ -445,11 +507,11 @@
   interrupt_before : Array[String]
   interrupt_after : Array[String]
 }</code></pre>
-<div class="member" id="moonstate-runconfig-merge"><pre class="sig"><code>pub fn RunConfig::merge(Self, Self) -&gt; Self</code></pre><p>Merge an override <code>RunConfig</code> on top of <code>self</code> using <code>moonknob::Merge</code>.</p></div>
-<div class="member" id="moonstate-runconfig-preset"><pre class="sig"><code>pub fn RunConfig::preset() -&gt; Self</code></pre><p>Default <code>RunConfig</code> aligned with <code>default_limit</code> (25 supersteps).</p></div>
-<div class="member" id="moonstate-runconfig-resolve"><pre class="sig"><code>pub fn RunConfig::resolve(preset? : Self, config? : Self, recursion_limit? : Int32, max_concurrency? : Int32, step_timeout_ms? : Int64, limits? : CheckpointLimits, interrupt_before? : Array[String], interrupt_after? : Array[String], loc~ : SourceLoc) -&gt; (Self, @moonknob.Provenance)</code></pre><p>Resolve a layered <code>RunConfig</code> (<code>preset</code> -&gt; <code>config</code> -&gt; explicit flat args) using <code>moonknob::Chain</code>, returning both the effective config and provenance.</p></div>
+<div class="member" id="spec-runconfig-merge"><pre class="sig"><code>pub fn RunConfig::merge(Self, Self) -&gt; Self</code></pre><p>Merge an override <code>RunConfig</code> on top of <code>self</code> using <code>moonknob::Merge</code>.</p></div>
+<div class="member" id="spec-runconfig-preset"><pre class="sig"><code>pub fn RunConfig::preset() -&gt; Self</code></pre><p>Default <code>RunConfig</code> aligned with <code>default_limit</code> (25 supersteps).</p></div>
+<div class="member" id="spec-runconfig-resolve"><pre class="sig"><code>pub fn RunConfig::resolve(preset? : Self, config? : Self, recursion_limit? : Int32, max_concurrency? : Int32, step_timeout_ms? : Int64, limits? : CheckpointLimits, interrupt_before? : Array[String], interrupt_after? : Array[String], loc~ : SourceLoc) -&gt; (Self, @moonknob.Provenance)</code></pre><p>Resolve a layered <code>RunConfig</code> (<code>preset</code> -&gt; <code>config</code> -&gt; explicit flat args) using <code>moonknob::Chain</code>, returning both the effective config and provenance.</p></div>
 </article>
-<article id="moonstate-snapshot"><h3><span class="kind">struct</span> Snapshot</h3>
+<article id="spec-snapshot"><h3><span class="kind">struct</span> Snapshot</h3>
 <p>A checkpoint seen through the graph&#x27;s own state type: what a caller asks for when it wants to look at a thread, not to resume it.</p>
 <pre class="sig"><code>pub(all) struct Snapshot[S] {
   thread : String
@@ -463,7 +525,7 @@
 }</code></pre>
 <dl class="fields"><dt><code>next</code></dt><dd><p> The nodes the next superstep would run. Empty when the run finished.</p></dd></dl>
 </article>
-<article id="moonstate-snapshotdiff"><h3><span class="kind">struct</span> SnapshotDiff</h3>
+<article id="spec-snapshotdiff"><h3><span class="kind">struct</span> SnapshotDiff</h3>
 <p>Structural comparison between two historical snapshots.</p>
 <pre class="sig"><code>pub(all) struct SnapshotDiff {
   left_id : String
@@ -473,7 +535,7 @@
   next_changed : Bool
 }</code></pre>
 </article>
-<article id="moonstate-step"><h3><span class="kind">enum</span> Step</h3>
+<article id="spec-step"><h3><span class="kind">enum</span> Step</h3>
 <p>What one node contributes to the superstep it took part in. A node returns a list of these, applied in the order it wrote them: writes fold into the state, <code>Goto</code> and <code>Send</code> decide who runs next, and <code>Interrupt</code> stops the run there.</p>
 <pre class="sig"><code>pub(all) enum Step[S, U] {
   Write(U)
@@ -482,10 +544,10 @@
   Interrupt(@json.Json)
 }</code></pre>
 <dl class="fields"><dt><code>Write</code></dt><dd><p> Fold <code>U</code> into the state with the graph&#x27;s merge function.</p></dd><dt><code>Goto</code></dt><dd><p> Leave the node&#x27;s declared successors behind and run this node next.</p></dd><dt><code>Send</code></dt><dd><p> Queue this node for the next superstep with its own input state, which is how a fan-out hands each branch a different slice of the work.</p></dd><dt><code>Interrupt</code></dt><dd><p> Stop before the next superstep and wait for <code>resume</code>. The node that returned this runs again from the same input when the thread resumes, and reads the answer through <code>Run::answer</code>.</p></dd></dl>
-<div class="member" id="moonstate-step-decode"><pre class="sig"><code>pub fn[S : @json.FromJson, U : @json.FromJson] Step::decode(@json.Json) -&gt; Self[S, U] raise GraphError</code></pre><p>Read back a step written by <code>encode</code>. A step that cannot be decoded cannot be applied, and guessing at it would corrupt the state silently.</p></div>
-<div class="member" id="moonstate-step-encode"><pre class="sig"><code>pub fn[S : @json.ToJson, U : @json.ToJson] Step::encode(Self[S, U]) -&gt; @json.Json</code></pre><p>The wire form of a step: what a <code>Work</code> carries back from wherever the node ran. Executors only ever see this, which is what lets a node run in another process without the graph itself crossing the boundary.</p></div>
+<div class="member" id="spec-step-decode"><pre class="sig"><code>pub fn[S : @json.FromJson, U : @json.FromJson] Step::decode(@json.Json) -&gt; Self[S, U] raise GraphError</code></pre><p>Read back a step written by <code>encode</code>. A step that cannot be decoded cannot be applied, and guessing at it would corrupt the state silently.</p></div>
+<div class="member" id="spec-step-encode"><pre class="sig"><code>pub fn[S : @json.ToJson, U : @json.ToJson] Step::encode(Self[S, U]) -&gt; @json.Json</code></pre><p>The wire form of a step: what a <code>Work</code> carries back from wherever the node ran. Executors only ever see this, which is what lets a node run in another process without the graph itself crossing the boundary.</p></div>
 </article>
-<article id="moonstate-subgraphscope"><h3><span class="kind">enum</span> SubgraphScope</h3>
+<article id="spec-subgraphscope"><h3><span class="kind">enum</span> SubgraphScope</h3>
 <p>Checkpoint namespace isolation scope for a nested subgraph node.</p>
 <pre class="sig"><code>pub(all) enum SubgraphScope {
   Stateless
@@ -494,21 +556,21 @@
 }</code></pre>
 <dl class="fields"><dt><code>Stateless</code></dt><dd><p>Fresh checkpoint namespace on every invocation.</p></dd><dt><code>PerInvocation</code></dt><dd><p>Stable namespace within one parent invocation (scoped by parent checkpoint).</p></dd><dt><code>PerThread</code></dt><dd><p>Persistent namespace shared across turns of the same parent thread.</p></dd></dl>
 </article>
-<article id="moonstate-superstepsync"><h3><span class="kind">struct</span> SuperstepSync</h3>
+<article id="spec-superstepsync"><h3><span class="kind">struct</span> SuperstepSync</h3>
 <p>Superstep synchronization coordinator combining a reusable phase <code>Barrier</code>, <code>Broadcast[Json]</code> event fan-out, and hierarchical <code>CancelToken</code>.</p>
 <pre class="sig"><code>pub struct SuperstepSync {
   barrier : @lock.Barrier
   events : @chan.Broadcast[@json.Json]
   cancel : @moonsync.CancelToken
 }</code></pre>
-<div class="member" id="moonstate-superstepsync-arrive"><pre class="sig"><code>pub fn SuperstepSync::arrive(Self) -&gt; Bool</code></pre><p>Arrive at the superstep phase barrier. Returns <code>true</code> if the phase completed.</p></div>
-<div class="member" id="moonstate-superstepsync-generation"><pre class="sig"><code>pub fn SuperstepSync::generation(Self) -&gt; Int64</code></pre><p>Return the current completed barrier generation.</p></div>
-<div class="member" id="moonstate-superstepsync-new"><pre class="sig"><code>pub fn SuperstepSync::new(workers~ : Int32, replay? : Int32) -&gt; Self</code></pre><p>Create a <code>SuperstepSync</code> for <code>workers</code> participants with optional event <code>replay</code>.</p></div>
-<div class="member" id="moonstate-superstepsync-publish_event"><pre class="sig"><code>pub fn SuperstepSync::publish_event(Self, @json.Json) -&gt; Int64</code></pre><p>Publish a superstep telemetry/progress <code>Json</code> event to all subscribers.</p></div>
-<div class="member" id="moonstate-superstepsync-subscribe"><pre class="sig"><code>pub fn SuperstepSync::subscribe(Self) -&gt; @chan.BroadcastRx[@json.Json]</code></pre><p>Subscribe to superstep events (receiving up to <code>replay</code> recent events).</p></div>
-<div class="member" id="moonstate-superstepsync-token"><pre class="sig"><code>pub fn SuperstepSync::token(Self) -&gt; @moonsync.CancelToken</code></pre><p>Return the underlying <code>CancelToken</code>.</p></div>
+<div class="member" id="spec-superstepsync-arrive"><pre class="sig"><code>pub fn SuperstepSync::arrive(Self) -&gt; Bool</code></pre><p>Arrive at the superstep phase barrier. Returns <code>true</code> if the phase completed.</p></div>
+<div class="member" id="spec-superstepsync-generation"><pre class="sig"><code>pub fn SuperstepSync::generation(Self) -&gt; Int64</code></pre><p>Return the current completed barrier generation.</p></div>
+<div class="member" id="spec-superstepsync-new"><pre class="sig"><code>pub fn SuperstepSync::new(workers~ : Int32, replay? : Int32) -&gt; Self</code></pre><p>Create a <code>SuperstepSync</code> for <code>workers</code> participants with optional event <code>replay</code>.</p></div>
+<div class="member" id="spec-superstepsync-publish_event"><pre class="sig"><code>pub fn SuperstepSync::publish_event(Self, @json.Json) -&gt; Int64</code></pre><p>Publish a superstep telemetry/progress <code>Json</code> event to all subscribers.</p></div>
+<div class="member" id="spec-superstepsync-subscribe"><pre class="sig"><code>pub fn SuperstepSync::subscribe(Self) -&gt; @chan.BroadcastRx[@json.Json]</code></pre><p>Subscribe to superstep events (receiving up to <code>replay</code> recent events).</p></div>
+<div class="member" id="spec-superstepsync-token"><pre class="sig"><code>pub fn SuperstepSync::token(Self) -&gt; @moonsync.CancelToken</code></pre><p>Return the underlying <code>CancelToken</code>.</p></div>
 </article>
-<article id="moonstate-task"><h3><span class="kind">struct</span> Task</h3>
+<article id="spec-task"><h3><span class="kind">struct</span> Task</h3>
 <p>A step that is recorded when it finishes. Calling one through <code>Task::call</code> writes its result to the checkpoint before the entrypoint moves on, so a run that replays after a crash reuses the result instead of doing the work twice.</p>
 <pre class="sig"><code>pub struct Task[I, O] {
   name : String
@@ -516,27 +578,27 @@
   retry : Retry?
 }</code></pre>
 </article>
-<article id="moonstate-taskwrite"><h3><span class="kind">struct</span> TaskWrite</h3>
+<article id="spec-taskwrite"><h3><span class="kind">struct</span> TaskWrite</h3>
 <p>The steps one task produced, kept apart from the checkpoint record so that a finished task is never run twice after a crash.</p>
 <pre class="sig"><code>pub(all) struct TaskWrite {
   task : String
   values : Array[@json.Json]
 }</code></pre>
-<div class="member" id="moonstate-taskwrite-from_json"><pre class="sig"><code>pub fn TaskWrite::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
-<div class="member" id="moonstate-taskwrite-to_json"><pre class="sig"><code>pub fn TaskWrite::to_json(Self) -&gt; @json.Json</code></pre></div>
+<div class="member" id="spec-taskwrite-from_json"><pre class="sig"><code>pub fn TaskWrite::from_json(@json.Json, @json.DecodeContext) -&gt; Self raise @json.JsonDecodeError</code></pre></div>
+<div class="member" id="spec-taskwrite-to_json"><pre class="sig"><code>pub fn TaskWrite::to_json(Self) -&gt; @json.Json</code></pre></div>
 </article>
-<article id="moonstate-topic"><h3><span class="kind">struct</span> Topic</h3>
+<article id="spec-topic"><h3><span class="kind">struct</span> Topic</h3>
 <p>Publish-subscribe topic channel: accumulates emitted items, optionally clearing after every superstep.</p>
 <pre class="sig"><code>pub struct Topic[T] {
   items : Array[T]
   accumulate : Bool
 }</code></pre>
-<div class="member" id="moonstate-topic-finish_step"><pre class="sig"><code>pub fn[T] Topic::finish_step(Self[T]) -&gt; Unit</code></pre><p>End the superstep, clearing items if <code>accumulate</code> is <code>false</code>.</p></div>
-<div class="member" id="moonstate-topic-items"><pre class="sig"><code>pub fn[T] Topic::items(Self[T]) -&gt; Array[T]</code></pre><p>Read current items in publish order.</p></div>
-<div class="member" id="moonstate-topic-new"><pre class="sig"><code>pub fn[T] Topic::new(accumulate? : Bool) -&gt; Self[T]</code></pre><p>Create a [<code>Topic</code>] channel.</p></div>
-<div class="member" id="moonstate-topic-publish"><pre class="sig"><code>pub fn[T] Topic::publish(Self[T], T) -&gt; Unit</code></pre><p>Publish an item to the topic.</p></div>
+<div class="member" id="spec-topic-finish_step"><pre class="sig"><code>pub fn[T] Topic::finish_step(Self[T]) -&gt; Unit</code></pre><p>End the superstep, clearing items if <code>accumulate</code> is <code>false</code>.</p></div>
+<div class="member" id="spec-topic-items"><pre class="sig"><code>pub fn[T] Topic::items(Self[T]) -&gt; Array[T]</code></pre><p>Read current items in publish order.</p></div>
+<div class="member" id="spec-topic-new"><pre class="sig"><code>pub fn[T] Topic::new(accumulate? : Bool) -&gt; Self[T]</code></pre><p>Create a [<code>Topic</code>] channel.</p></div>
+<div class="member" id="spec-topic-publish"><pre class="sig"><code>pub fn[T] Topic::publish(Self[T], T) -&gt; Unit</code></pre><p>Publish an item to the topic.</p></div>
 </article>
-<article id="moonstate-work"><h3><span class="kind">struct</span> Work</h3>
+<article id="spec-work"><h3><span class="kind">struct</span> Work</h3>
 <p>One node&#x27;s turn to run, as the executor sees it. <code>input</code> is a function so the state is encoded only when it actually crosses a process boundary; <code>run</code> is what an in-process executor calls, and what an executor that ships the task elsewhere ignores — it finds the node by <code>graph</code> and <code>node</code> on the far side.</p>
 <pre class="sig"><code>pub(all) struct Work {
   graph : String
@@ -548,20 +610,20 @@
   run : async () -&gt; Array[@json.Json]
 }</code></pre>
 </article>
-<article id="moonstate-executor"><h3><span class="kind">trait</span> Executor</h3>
+<article id="spec-executor"><h3><span class="kind">trait</span> Executor</h3>
 <p>Where a superstep&#x27;s tasks run. The engine hands over the whole superstep at once, which is what makes a fan-out parallel; the results come back in the order the work was given, so merging stays deterministic.</p>
 <pre class="sig"><code>pub(open) trait Executor {
   async fn each(Self, Array[Work]) -&gt; Array[Done]
 }</code></pre>
 </article>
-<article id="moonstate-payloadcodec"><h3><span class="kind">trait</span> PayloadCodec</h3>
+<article id="spec-payloadcodec"><h3><span class="kind">trait</span> PayloadCodec</h3>
 <p>Open trait for types that encode and decode directly as a [<code>Payload</code>].</p>
 <pre class="sig"><code>pub(open) trait PayloadCodec {
   fn to_payload(Self) -&gt; Payload raise GraphError
   fn from_payload(Payload) -&gt; Self raise GraphError
 }</code></pre>
 </article>
-<article id="moonstate-saver"><h3><span class="kind">trait</span> Saver</h3>
+<article id="spec-saver"><h3><span class="kind">trait</span> Saver</h3>
 <p>Where a thread&#x27;s checkpoints live. The engine writes one per superstep and reads the last one back to resume, so an implementation only has to store records and hand them back in order.</p>
 <pre class="sig"><code>pub(open) trait Saver {
   async fn get(Self, String, id? : String) -&gt; Checkpoint?
@@ -572,7 +634,7 @@
 }</code></pre>
 <dl class="fields"><dt><code>async</code></dt><dd><p>Drop a thread entirely: checkpoints and writes.</p></dd></dl>
 </article>
-<article id="moonstate-store"><h3><span class="kind">trait</span> Store</h3>
+<article id="spec-store"><h3><span class="kind">trait</span> Store</h3>
 <p>Long-term memory that outlives a thread: spaced key-value pairs with a search over them. A node reaches the store through <code>Run::store</code>.</p>
 <pre class="sig"><code>pub(open) trait Store {
   async fn get(Self, Array[String], String) -&gt; Item?
@@ -582,20 +644,20 @@
 }</code></pre>
 <dl class="fields"><dt><code>async</code></dt><dd><p>Items under <code>space</code> (or below it), newest first. <code>query</code> is matched against the item&#x27;s text, <code>filter</code> against its top-level object fields.</p></dd></dl>
 </article>
-<h3 id="moonstate-functions">Functions</h3>
-<div class="member" id="moonstate-bytes_codec"><pre class="sig"><code>pub fn bytes_codec() -&gt; Codec[Bytes]</code></pre><p>Raw <code>Bytes</code> pass-through codec.</p></div>
-<div class="member" id="moonstate-diff_snapshots"><pre class="sig"><code>pub fn[S : @json.ToJson] diff_snapshots(Snapshot[S], Snapshot[S]) -&gt; SnapshotDiff</code></pre><p>Compare two snapshots for step delta, serialized state change, and next queue change.</p></div>
-<div class="member" id="moonstate-entrypoint"><pre class="sig"><code>pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, Context) -&gt; O, saver? : &amp;Saver, store? : &amp;Store, executor? : &amp;Executor, limit? : Int32) -&gt; Entrypoint[I, O] raise Refused</code></pre><p>Wrap <code>body</code> as a graph with one node. The body may call tasks; each call is recorded, and a resumed run replays the body from the start and reuses the results. The body itself has to be deterministic apart from those calls — replaying it is how the run gets back to where it stopped.</p></div>
-<div class="member" id="moonstate-fory_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -&gt; Codec[T]</code></pre><p>Binary <code>moonfory</code> codec for compact cross-process checkpoint storage.</p></div>
-<div class="member" id="moonstate-interrupt_step"><pre class="sig"><code>pub fn[Req : @json.ToJson, S, U] interrupt_step(id~ : String, Req) -&gt; Step[S, U]</code></pre><p>Build an [<code>InterruptReq</code>] and convert it into <code>Step::Interrupt(Json)</code>.</p></div>
-<div class="member" id="moonstate-json_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] json_codec() -&gt; Codec[T]</code></pre><p>Default JSON codec bridging any <code>ToJson</code>/<code>FromJson</code> type to <code>Payload::Json</code>.</p></div>
-<div class="member" id="moonstate-task"><pre class="sig"><code>pub fn[I, O] task(String, async (I) -&gt; O, retry? : Retry) -&gt; Task[I, O]</code></pre></div>
-<div class="member" id="moonstate-trait_codec"><pre class="sig"><code>pub fn[T : PayloadCodec] trait_codec() -&gt; Codec[T]</code></pre><p>Bridge any [<code>PayloadCodec</code>] implementation into a [<code>Codec</code>].</p></div>
-<h3 id="moonstate-values">Values</h3>
-<div class="member" id="moonstate-default_limit"><pre class="sig"><code>pub let default_limit : Int32</code></pre><p>How many supersteps a run may take before it is stopped. This is the bound a graph made of cycles relies on; it is LangGraph 1.2&#x27;s default recursion limit of 25 (<code>libs/langgraph/langgraph/constants.py</code>), kept the same so a graph ported from there needs no new number.</p></div>
-<div class="member" id="moonstate-default_limits"><pre class="sig"><code>pub let default_limits : CheckpointLimits</code></pre><p>Default checkpoint limits (16 MiB hard cap, 256 KiB ClaimCheck threshold).</p></div>
-<div class="member" id="moonstate-inline"><pre class="sig"><code>pub let inline : &amp;Executor</code></pre><p>The default executor: every task in this process, at the same time.</p></div>
-<div class="member" id="moonstate-retry"><pre class="sig"><code>pub let retry : Retry</code></pre><p>Three tries with no pause, the default a durable workflow wants for a step that talks to something outside the process.</p></div>
+<h3 id="spec-functions">Functions</h3>
+<div class="member" id="spec-bytes_codec"><pre class="sig"><code>pub fn bytes_codec() -&gt; Codec[Bytes]</code></pre><p>Raw <code>Bytes</code> pass-through codec.</p></div>
+<div class="member" id="spec-diff_snapshots"><pre class="sig"><code>pub fn[S : @json.ToJson] diff_snapshots(Snapshot[S], Snapshot[S]) -&gt; SnapshotDiff</code></pre><p>Compare two snapshots for step delta, serialized state change, and next queue change.</p></div>
+<div class="member" id="spec-entrypoint"><pre class="sig"><code>pub fn[I : @json.ToJson + @json.FromJson, O : @json.ToJson + @json.FromJson] entrypoint(String, async (I, Context) -&gt; O, saver? : &amp;Saver, store? : &amp;Store, executor? : &amp;Executor, limit? : Int32) -&gt; Entrypoint[I, O] raise Refused</code></pre><p>Wrap <code>body</code> as a graph with one node. The body may call tasks; each call is recorded, and a resumed run replays the body from the start and reuses the results. The body itself has to be deterministic apart from those calls — replaying it is how the run gets back to where it stopped.</p></div>
+<div class="member" id="spec-fory_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] fory_codec() -&gt; Codec[T]</code></pre><p>Binary <code>moonfory</code> codec for compact cross-process checkpoint storage.</p></div>
+<div class="member" id="spec-interrupt_step"><pre class="sig"><code>pub fn[Req : @json.ToJson, S, U] interrupt_step(id~ : String, Req) -&gt; Step[S, U]</code></pre><p>Build an [<code>InterruptReq</code>] and convert it into <code>Step::Interrupt(Json)</code>.</p></div>
+<div class="member" id="spec-json_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] json_codec() -&gt; Codec[T]</code></pre><p>Default JSON codec bridging any <code>ToJson</code>/<code>FromJson</code> type to <code>Payload::Json</code>.</p></div>
+<div class="member" id="spec-task"><pre class="sig"><code>pub fn[I, O] task(String, async (I) -&gt; O, retry? : Retry) -&gt; Task[I, O]</code></pre></div>
+<div class="member" id="spec-trait_codec"><pre class="sig"><code>pub fn[T : PayloadCodec] trait_codec() -&gt; Codec[T]</code></pre><p>Bridge any [<code>PayloadCodec</code>] implementation into a [<code>Codec</code>].</p></div>
+<h3 id="spec-values">Values</h3>
+<div class="member" id="spec-default_limit"><pre class="sig"><code>pub let default_limit : Int32</code></pre><p>How many supersteps a run may take before it is stopped. This is the bound a graph made of cycles relies on; it is LangGraph 1.2&#x27;s default recursion limit of 25 (<code>libs/langgraph/langgraph/constants.py</code>), kept the same so a graph ported from there needs no new number.</p></div>
+<div class="member" id="spec-default_limits"><pre class="sig"><code>pub let default_limits : CheckpointLimits</code></pre><p>Default checkpoint limits (16 MiB hard cap, 256 KiB ClaimCheck threshold).</p></div>
+<div class="member" id="spec-inline"><pre class="sig"><code>pub let inline : &amp;Executor</code></pre><p>The default executor: every task in this process, at the same time.</p></div>
+<div class="member" id="spec-retry"><pre class="sig"><code>pub let retry : Retry</code></pre><p>Three tries with no pause, the default a durable workflow wants for a step that talks to something outside the process.</p></div>
 </section>
 <section id="sql-top"><h2><span class="pkg">moonstate/sql</span></h2><p>Checkpoints and long-term memory on a SQL backend: one implementation, written against the dialect the driver reports.</p>
 <article id="sql-failed"><h3><span class="kind">suberror</span> Failed</h3>
@@ -621,11 +683,11 @@
   names : Names
   statements : Statements
   lock : @async.Mutex
-  dialect : @spec.Dialect
-  spec : @spec.DialectSpec
+  dialect : @moonbitstack/moondb/spec.Dialect
+  spec : @moonbitstack/moondb/spec.DialectSpec
 }</code></pre>
-<div class="member" id="sql-sqlsaver-dialect"><pre class="sig"><code>pub fn[T] SqlSaver::dialect(Self[T]) -&gt; @spec.Dialect</code></pre><p>The dialect the driver reported, which is the one the statements were written for.</p></div>
-<div class="member" id="sql-sqlsaver-spec"><pre class="sig"><code>pub fn[T] SqlSaver::spec(Self[T]) -&gt; @spec.DialectSpec</code></pre><p>The open <code>DialectSpec</code> used to generate SQL statements.</p></div>
+<div class="member" id="sql-sqlsaver-dialect"><pre class="sig"><code>pub fn[T] SqlSaver::dialect(Self[T]) -&gt; @moonbitstack/moondb/spec.Dialect</code></pre><p>The dialect the driver reported, which is the one the statements were written for.</p></div>
+<div class="member" id="sql-sqlsaver-spec"><pre class="sig"><code>pub fn[T] SqlSaver::spec(Self[T]) -&gt; @moonbitstack/moondb/spec.DialectSpec</code></pre><p>The open <code>DialectSpec</code> used to generate SQL statements.</p></div>
 </article>
 <article id="sql-sqlstore"><h3><span class="kind">struct</span> SqlStore</h3>
 <p>Long-term memory in a SQL table: spaced keys, each holding one JSON value.  The store is meant to outlive a thread, so it shares the connection discipline with the saver: one connection, one mutex, one saver and one store per connection.</p>
@@ -634,14 +696,14 @@
   names : Names
   statements : Statements
   lock : @async.Mutex
-  dialect : @spec.Dialect
-  spec : @spec.DialectSpec
+  dialect : @moonbitstack/moondb/spec.Dialect
+  spec : @moonbitstack/moondb/spec.DialectSpec
 }</code></pre>
-<div class="member" id="sql-sqlstore-spec"><pre class="sig"><code>pub fn[T] SqlStore::spec(Self[T]) -&gt; @spec.DialectSpec</code></pre><p>The open <code>DialectSpec</code> used to generate SQL statements.</p></div>
+<div class="member" id="sql-sqlstore-spec"><pre class="sig"><code>pub fn[T] SqlStore::spec(Self[T]) -&gt; @moonbitstack/moondb/spec.DialectSpec</code></pre><p>The open <code>DialectSpec</code> used to generate SQL statements.</p></div>
 </article>
 <h3 id="sql-functions">Functions</h3>
-<div class="member" id="sql-saver"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] saver(T, names? : Names, dialect? : @spec.Dialect, spec? : @spec.DialectSpec) -&gt; SqlSaver[T]</code></pre><p>A saver over <code>driver</code>, using the tables in <code>names</code>. Nothing is written until <code>setup</code> has run: a saver does not create tables behind the caller&#x27;s back, because a service account is often not allowed to.  ``<code>moonbit nocheck let saver = @sql.saver(connection) saver.setup() let graph = builder.compile(&quot;job&quot;, saver=saver) </code>`<code>  </code>dialect` overrides what the driver reports. A driver that numbers its parameters has to report its own dialect for this to be unnecessary; until it does, naming it here is the difference between one statement working and the first one being rejected by the server.</p></div>
-<div class="member" id="sql-store"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] store(T, names? : Names, dialect? : @spec.Dialect, spec? : @spec.DialectSpec) -&gt; SqlStore[T]</code></pre><p>A store over <code>driver</code>, using the tables in <code>names</code>. <code>setup</code> on a saver of the same tables creates what this needs.  <code>dialect</code> overrides what the driver reports, the way <code>saver</code>&#x27;s does.</p></div>
+<div class="member" id="sql-saver"><pre class="sig"><code>pub fn[T : @moonbitstack/moondb/spec.AsyncDriver] saver(T, names? : Names, dialect? : @moonbitstack/moondb/spec.Dialect, spec? : @moonbitstack/moondb/spec.DialectSpec) -&gt; SqlSaver[T]</code></pre><p>A saver over <code>driver</code>, using the tables in <code>names</code>. Nothing is written until <code>setup</code> has run: a saver does not create tables behind the caller&#x27;s back, because a service account is often not allowed to.  ``<code>moonbit nocheck let saver = @sql.saver(connection) saver.setup() let graph = builder.compile(&quot;job&quot;, saver=saver) </code>`<code>  </code>dialect` overrides what the driver reports. A driver that numbers its parameters has to report its own dialect for this to be unnecessary; until it does, naming it here is the difference between one statement working and the first one being rejected by the server.</p></div>
+<div class="member" id="sql-store"><pre class="sig"><code>pub fn[T : @moonbitstack/moondb/spec.AsyncDriver] store(T, names? : Names, dialect? : @moonbitstack/moondb/spec.Dialect, spec? : @moonbitstack/moondb/spec.DialectSpec) -&gt; SqlStore[T]</code></pre><p>A store over <code>driver</code>, using the tables in <code>names</code>. <code>setup</code> on a saver of the same tables creates what this needs.  <code>dialect</code> overrides what the driver reports, the way <code>saver</code>&#x27;s does.</p></div>
 <h3 id="sql-values">Values</h3>
 <div class="member" id="sql-names"><pre class="sig"><code>pub let names : Names</code></pre><p>The names a saver and a store take when nothing else is asked for.</p></div>
 </section>
@@ -649,7 +711,7 @@
 <article id="otel-metered"><h3><span class="kind">struct</span> Metered</h3>
 <p>An executor wrapper that records OpenTelemetry superstep and node metrics via <code>@moontel/meter.Meter</code>.</p>
 <pre class="sig"><code>pub struct Metered {
-  inner : &amp;@moonstate.Executor
+  inner : &amp;@spec.Executor
   now : () -&gt; Int64
   supersteps : @meter.Counter
   nodes : @meter.Counter
@@ -661,7 +723,7 @@
 <article id="otel-traced"><h3><span class="kind">struct</span> Traced</h3>
 <p>An executor that reports what it runs: one span per superstep, and one child span per node inside that superstep.  A trace follows a thread from superstep to superstep — each superstep span is a child of the previous one — so a run is one trace however many supersteps it takes, and a node&#x27;s span sits under the superstep that ran it. Two threads sharing the executor get two traces, because the chain is kept per thread.</p>
 <pre class="sig"><code>pub struct Traced {
-  inner : &amp;@moonstate.Executor
+  inner : &amp;@spec.Executor
   tracer : @trace.Tracer
   now : () -&gt; Int64
   last : Map[String, @trace.TraceContext]
@@ -669,38 +731,38 @@
 <dl class="fields"><dt><code>last</code></dt><dd><p>The span the next superstep of a thread hangs off. Kept per thread, because the engine runs supersteps one at a time but several threads at once.</p></dd></dl>
 </article>
 <h3 id="otel-functions">Functions</h3>
-<div class="member" id="otel-metered"><pre class="sig"><code>pub fn metered(&amp;@moonstate.Executor, meter~ : @meter.Meter, now~ : () -&gt; Int64) -&gt; Metered raise @meter.Refused</code></pre><p>Wrap <code>inner</code> so every superstep records execution counts, retries, failures, and duration in nanoseconds using <code>meter</code> and the injected <code>now</code> clock.</p></div>
-<div class="member" id="otel-traced"><pre class="sig"><code>pub fn traced(&amp;@moonstate.Executor, tracer~ : @trace.Tracer, now~ : () -&gt; Int64) -&gt; Traced</code></pre><p>Wrap <code>inner</code> so every task it runs is traced. <code>now</code> supplies the nanosecond timestamps; this library does not read a clock of its own, so a replay can run on a timeline the caller chose.</p></div>
+<div class="member" id="otel-metered"><pre class="sig"><code>pub fn metered(&amp;@spec.Executor, meter~ : @meter.Meter, now~ : () -&gt; Int64) -&gt; Metered raise @meter.Refused</code></pre><p>Wrap <code>inner</code> so every superstep records execution counts, retries, failures, and duration in nanoseconds using <code>meter</code> and the injected <code>now</code> clock.</p></div>
+<div class="member" id="otel-traced"><pre class="sig"><code>pub fn traced(&amp;@spec.Executor, tracer~ : @trace.Tracer, now~ : () -&gt; Int64) -&gt; Traced</code></pre><p>Wrap <code>inner</code> so every task it runs is traced. <code>now</code> supplies the nanosecond timestamps; this library does not read a clock of its own, so a replay can run on a timeline the caller chose.</p></div>
 </section>
 <section id="crdt-top"><h2><span class="pkg">moonstate/crdt</span></h2><p>Conflict-free distributed checkpoints and long-term memory backed by mooncrdt.</p>
 <article id="crdt-crdtsaver"><h3><span class="kind">struct</span> CrdtSaver</h3>
 <p>Conflict-free distributed checkpoint saver backed by <code>@mooncrdt/state.LwwMap</code> and hybrid logical clocks (<code>Hlc</code>).</p>
 <pre class="sig"><code>pub struct CrdtSaver {
-  replica : @spec.ReplicaId
-  mut hlc : @spec.Hlc
+  replica : @moonbitstack/mooncrdt/spec.ReplicaId
+  mut hlc : @moonbitstack/mooncrdt/spec.Hlc
   clock : () -&gt; UInt64
-  mut checkpoints : @state.LwwMap[String, @moonstate.Checkpoint]
+  mut checkpoints : @state.LwwMap[String, @moonbitstack/moonstate/spec.Checkpoint]
   mut writes : @state.LwwMap[String, Array[@json.Json]]
-  mut vv : @spec.VersionVector
+  mut vv : @moonbitstack/mooncrdt/spec.VersionVector
 }</code></pre>
 <div class="member" id="crdt-crdtsaver-new"><pre class="sig"><code>pub fn CrdtSaver::new(replica~ : String, clock? : () -&gt; UInt64) -&gt; Self</code></pre><p>Construct a new replica-scoped [<code>CrdtSaver</code>].</p></div>
-<div class="member" id="crdt-crdtsaver-replica"><pre class="sig"><code>pub fn CrdtSaver::replica(Self) -&gt; @spec.ReplicaId</code></pre><p>Return this saver&#x27;s replica identifier.</p></div>
+<div class="member" id="crdt-crdtsaver-replica"><pre class="sig"><code>pub fn CrdtSaver::replica(Self) -&gt; @moonbitstack/mooncrdt/spec.ReplicaId</code></pre><p>Return this saver&#x27;s replica identifier.</p></div>
 <div class="member" id="crdt-crdtsaver-sync_from"><pre class="sig"><code>pub fn CrdtSaver::sync_from(Self, Self) -&gt; Unit</code></pre><p>Merge all checkpoints, pending task writes, and causal metadata from <code>other</code>.</p></div>
-<div class="member" id="crdt-crdtsaver-version"><pre class="sig"><code>pub fn CrdtSaver::version(Self) -&gt; @spec.VersionVector</code></pre><p>Return this saver&#x27;s current causal version vector.</p></div>
+<div class="member" id="crdt-crdtsaver-version"><pre class="sig"><code>pub fn CrdtSaver::version(Self) -&gt; @moonbitstack/mooncrdt/spec.VersionVector</code></pre><p>Return this saver&#x27;s current causal version vector.</p></div>
 </article>
 <article id="crdt-crdtstore"><h3><span class="kind">struct</span> CrdtStore</h3>
 <p>Conflict-free distributed long-term memory store backed by <code>@mooncrdt/state.LwwMap</code> and hybrid logical clocks (<code>Hlc</code>).</p>
 <pre class="sig"><code>pub struct CrdtStore {
-  replica : @spec.ReplicaId
-  mut hlc : @spec.Hlc
+  replica : @moonbitstack/mooncrdt/spec.ReplicaId
+  mut hlc : @moonbitstack/mooncrdt/spec.Hlc
   clock : () -&gt; UInt64
-  mut items : @state.LwwMap[String, @moonstate.Item]
-  mut vv : @spec.VersionVector
+  mut items : @state.LwwMap[String, @moonbitstack/moonstate/spec.Item]
+  mut vv : @moonbitstack/mooncrdt/spec.VersionVector
 }</code></pre>
 <div class="member" id="crdt-crdtstore-new"><pre class="sig"><code>pub fn CrdtStore::new(replica~ : String, clock? : () -&gt; UInt64) -&gt; Self</code></pre><p>Construct a new replica-scoped [<code>CrdtStore</code>].</p></div>
-<div class="member" id="crdt-crdtstore-replica"><pre class="sig"><code>pub fn CrdtStore::replica(Self) -&gt; @spec.ReplicaId</code></pre><p>Return this store&#x27;s replica identifier.</p></div>
+<div class="member" id="crdt-crdtstore-replica"><pre class="sig"><code>pub fn CrdtStore::replica(Self) -&gt; @moonbitstack/mooncrdt/spec.ReplicaId</code></pre><p>Return this store&#x27;s replica identifier.</p></div>
 <div class="member" id="crdt-crdtstore-sync_from"><pre class="sig"><code>pub fn CrdtStore::sync_from(Self, Self) -&gt; Unit</code></pre><p>Merge all items and causal metadata from <code>other</code>.</p></div>
-<div class="member" id="crdt-crdtstore-version"><pre class="sig"><code>pub fn CrdtStore::version(Self) -&gt; @spec.VersionVector</code></pre><p>Return this store&#x27;s current causal version vector.</p></div>
+<div class="member" id="crdt-crdtstore-version"><pre class="sig"><code>pub fn CrdtStore::version(Self) -&gt; @moonbitstack/mooncrdt/spec.VersionVector</code></pre><p>Return this store&#x27;s current causal version vector.</p></div>
 </article>
 </section>
       </div>

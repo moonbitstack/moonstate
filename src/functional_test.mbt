@@ -53,7 +53,7 @@ async test "a task result that was already recorded is not computed again" {
     workflow.run(1, thread="t") |> ignore
     "no failure"
   } catch {
-    @moonstate.NodeFailed(..) => "failed"
+    @moonstate.GraphError::NodeFailed(..) => "failed"
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "failed")
@@ -116,7 +116,7 @@ async test "a task that never succeeds fails the run with its name" {
     workflow.run(1) |> ignore
     "no failure"
   } catch {
-    @moonstate.NodeFailed(node~, message~) => node + ": " + message
+    @moonstate.GraphError::NodeFailed(node~, message~) => node + ": " + message
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "entrypoint: node 'hopeless' failed: never")

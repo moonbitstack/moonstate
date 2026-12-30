@@ -17,7 +17,12 @@ PACKAGES = [
     (
         "moonbitstack/moonstate",
         "src",
-        "The graph, its builder, the steps a node returns, the two contracts a store or a "
+        "Pure facade re-exporting `moonbitstack/moonstate/spec`.",
+    ),
+    (
+        "moonbitstack/moonstate/spec",
+        "src/spec",
+        "The graph, its builder, the steps a node returns, the contracts a store or a "
         "saver implements, and the in-memory implementations that ship with them.",
     ),
     (

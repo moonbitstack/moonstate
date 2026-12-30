@@ -2,21 +2,21 @@
 package "moonbitstack/moonstate/otel"
 
 import {
-  "moonbitstack/moonstate",
+  "moonbitstack/moonstate/spec",
   "moonbitstack/moontel/meter",
   "moonbitstack/moontel/trace",
 }
 
 // Values
-pub fn metered(&@moonstate.Executor, meter~ : @meter.Meter, now~ : () -> Int64) -> Metered raise @meter.Refused
+pub fn metered(&@spec.Executor, meter~ : @meter.Meter, now~ : () -> Int64) -> Metered raise @meter.Refused
 
-pub fn traced(&@moonstate.Executor, tracer~ : @trace.Tracer, now~ : () -> Int64) -> Traced
+pub fn traced(&@spec.Executor, tracer~ : @trace.Tracer, now~ : () -> Int64) -> Traced
 
 // Errors
 
 // Types and methods
 pub struct Metered {
-  inner : &@moonstate.Executor
+  inner : &@spec.Executor
   now : () -> Int64
   supersteps : @meter.Counter
   nodes : @meter.Counter
@@ -24,17 +24,17 @@ pub struct Metered {
   failures : @meter.Counter
   duration : @meter.Histogram
 }
-pub async fn Metered::each(Self, Array[@moonstate.Work]) -> Array[@moonstate.Done]
-pub impl @moonstate.Executor for Metered
+pub async fn Metered::each(Self, Array[@spec.Work]) -> Array[@spec.Done]
+pub impl @spec.Executor for Metered
 
 pub struct Traced {
-  inner : &@moonstate.Executor
+  inner : &@spec.Executor
   tracer : @trace.Tracer
   now : () -> Int64
   last : Map[String, @trace.TraceContext]
 }
-pub async fn Traced::each(Self, Array[@moonstate.Work]) -> Array[@moonstate.Done]
-pub impl @moonstate.Executor for Traced
+pub async fn Traced::each(Self, Array[@spec.Work]) -> Array[@spec.Done]
+pub impl @spec.Executor for Traced
 
 // Type aliases
 

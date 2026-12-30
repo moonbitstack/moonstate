@@ -65,9 +65,9 @@ fn three_step_with(
 ) -> @moonstate.Graph[Counter, Patch] {
   counter_builder()
   .entry("a")
-  .node("a", (_state, _run) => [@moonstate.Write(add("a"))])
-  .node("b", (_state, _run) => [@moonstate.Write(add("b"))])
-  .node("c", (_state, _run) => [@moonstate.Write(add("c"))])
+  .node("a", (_state, _run) => [@moonstate.Step::Write(add("a"))])
+  .node("b", (_state, _run) => [@moonstate.Step::Write(add("b"))])
+  .node("c", (_state, _run) => [@moonstate.Step::Write(add("c"))])
   .edge("a", "b")
   .edge("b", "c")
   .compile("three", saver~) catch {
@@ -80,19 +80,19 @@ fn three_step_with(
 fn gated() -> @moonstate.Graph[Counter, Patch] {
   counter_builder()
   .entry("before")
-  .node("before", (_state, _run) => [@moonstate.Write(add("before"))])
+  .node("before", (_state, _run) => [@moonstate.Step::Write(add("before"))])
   .node("gate", (_state, run) => {
     match run.answer() {
       Some(answer) => {
         let n : Int32 = @json.from_json(answer) catch {
           error => abort("answer: " + (error : Error).to_string())
         }
-        [@moonstate.Write(count(n, "gate"))]
+        [@moonstate.Step::Write(count(n, "gate"))]
       }
-      None => [@moonstate.Interrupt(Json(7))]
+      None => [@moonstate.Step::Interrupt(Json(7))]
     }
   })
-  .node("after", (_state, _run) => [@moonstate.Write(add("after"))])
+  .node("after", (_state, _run) => [@moonstate.Step::Write(add("after"))])
   .edge("before", "gate")
   .edge("gate", "after")
   .compile("gated", saver=@moonstate.MemorySaver::new()) catch {
@@ -111,7 +111,7 @@ async fn run_blocked(
     graph.run(seed(0), thread~) |> ignore
     true
   } catch {
-    @moonstate.Interrupted(..) => false
+    @moonstate.GraphError::Interrupted(..) => false
     error => fail("run: " + (error : Error).to_string())
   }
 }
@@ -161,7 +161,8 @@ async test "an interrupt stops the run with the node still queued" {
     graph.run(seed(0), thread="t") |> ignore
     "no failure"
   } catch {
-    @moonstate.Interrupted(thread~, value~) => thread + " " + value.stringify()
+    @moonstate.GraphError::Interrupted(thread~, value~) =>
+      thread + " " + value.stringify()
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "t 7")
@@ -195,7 +196,7 @@ async test "resuming a thread that finished reports nothing to continue" {
     graph.resume_with("t", Json(2)) |> ignore
     "no failure"
   } catch {
-    @moonstate.NotInterrupted(..) => "not interrupted"
+    @moonstate.GraphError::NotInterrupted(..) => "not interrupted"
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "not interrupted")
@@ -247,7 +248,7 @@ async test "a run that dies between supersteps resumes at the last checkpoint" {
     graph.run(seed(0), thread="t") |> ignore
     "no failure"
   } catch {
-    @moonstate.Backend(..) => "died"
+    @moonstate.GraphError::Backend(..) => "died"
     error => "other: " + (error : Error).to_string()
   }
   assert_eq(message, "died")
@@ -286,14 +287,14 @@ async test "a finished task is not run twice when its neighbour fails" {
     .node("start", (_state, _run) => [])
     .node("steady", (_state, _run) => {
       steady_runs.val = steady_runs.val + 1
-      [@moonstate.Write(add("steady"))]
+      [@moonstate.Step::Write(add("steady"))]
     })
     .node("wobbly", (_state, _run) => {
       wobbly_runs.val = wobbly_runs.val + 1
       if wobbly_runs.val == 1 {
         raise Failure::Failure("the first attempt fails")
       }
-      [@moonstate.Write(add("wobbly"))]
+      [@moonstate.Step::Write(add("wobbly"))]
     })
     .edge("start", "steady")
     .edge("start", "wobbly")
@@ -304,7 +305,7 @@ async test "a finished task is not run twice when its neighbour fails" {
     graph.run(seed(0), thread="t") |> ignore
     true
   } catch {
-    @moonstate.NodeFailed(..) => false
+    @moonstate.GraphError::NodeFailed(..) => false
     error => abort("run: " + (error : Error).to_string())
   }
   assert_eq(failed, false)

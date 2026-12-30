@@ -16,7 +16,7 @@ fn refusal_of(
 test "an empty builder is refused" {
   let refused = refusal_of(counter_builder())
   match refused {
-    Some(@moonstate.NoNodes) => ()
+    Some(@moonstate.Refused::NoNodes) => ()
     _ => fail("expected NoNodes")
   }
 }
@@ -28,7 +28,7 @@ test "a graph of several nodes without an entry is refused" {
     .node("b", (_state, _run) => [])
     .edge("a", "b")
   match refusal_of(builder) {
-    Some(@moonstate.NoEntry) => ()
+    Some(@moonstate.Refused::NoEntry) => ()
     _ => fail("expected NoEntry")
   }
 }
@@ -39,7 +39,7 @@ test "an entry naming an undefined node is refused" {
     .entry("nowhere")
     .node("a", (_state, _run) => [])
   match refusal_of(builder) {
-    Some(@moonstate.UnknownEntry(node~)) => assert_eq(node, "nowhere")
+    Some(@moonstate.Refused::UnknownEntry(node~)) => assert_eq(node, "nowhere")
     _ => fail("expected UnknownEntry")
   }
 }
@@ -51,7 +51,7 @@ test "an edge to an undefined node is refused" {
     .node("a", (_state, _run) => [])
     .edge("a", "ghost")
   match refusal_of(builder) {
-    Some(@moonstate.DanglingEdge(from~, to~)) => {
+    Some(@moonstate.Refused::DanglingEdge(from~, to~)) => {
       assert_eq(from, "a")
       assert_eq(to, "ghost")
     }
@@ -66,7 +66,7 @@ test "a node nothing reaches is refused" {
     .node("a", (_state, _run) => [])
     .node("orphan", (_state, _run) => [])
   match refusal_of(builder) {
-    Some(@moonstate.Unreachable(node~)) => assert_eq(node, "orphan")
+    Some(@moonstate.Refused::Unreachable(node~)) => assert_eq(node, "orphan")
     _ => fail("expected Unreachable")
   }
 }
@@ -80,7 +80,7 @@ test "a graph whose every node has a successor is refused" {
     .edge("a", "b")
     .edge("b", "a")
   match refusal_of(builder) {
-    Some(@moonstate.NoExit) => ()
+    Some(@moonstate.Refused::NoExit) => ()
     _ => fail("expected NoExit")
   }
 }
@@ -92,7 +92,7 @@ test "adding the same node name twice is refused" {
     .node("a", (_state, _run) => [])
     .node("a", (_state, _run) => [])
   match refusal_of(builder) {
-    Some(@moonstate.DuplicateNode(node~)) => assert_eq(node, "a")
+    Some(@moonstate.Refused::DuplicateNode(node~)) => assert_eq(node, "a")
     _ => fail("expected DuplicateNode")
   }
 }
