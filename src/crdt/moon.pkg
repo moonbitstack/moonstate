@@ -1,0 +1,16 @@
+import {
+  "moonbitstack/moonstate",
+  "moonbitstack/mooncrdt/spec" @crdtspec,
+  "moonbitstack/mooncrdt/state" @crdtstate,
+  "moonbitlang/core/json",
+}
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "crdt_wbtest.mbt": [ "native", "wasm", "js" ] },
+)

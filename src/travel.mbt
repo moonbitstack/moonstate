@@ -95,7 +95,7 @@ pub async fn[S : @json.ToJson + @json.FromJson, U] Graph::update(
         }
       }
   }
-  let record = {
+  let record : Checkpoint = {
     thread,
     id: "cp-" + pad6(checkpoint.seq + 1),
     parent: Some(checkpoint.id),

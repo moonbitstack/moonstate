@@ -92,3 +92,56 @@ test "CachePolicy caches hits and expires entries after TTL" {
   assert_eq(cache.hits(), 0)
   assert_eq(cache.misses(), 0)
 }
+
+///|
+struct CustomTag(Int32)
+
+///|
+impl @moonstate.PayloadCodec for CustomTag with fn to_payload(self) -> @moonstate.Payload raise @moonstate.GraphError {
+  let CustomTag(v) = self
+  @moonstate.Payload::InMemory("tag:" + v.to_string())
+}
+
+///|
+impl @moonstate.PayloadCodec for CustomTag with fn from_payload(payload) -> CustomTag raise @moonstate.GraphError {
+  match payload {
+    @moonstate.Payload::InMemory(s) =>
+      if s == "tag:77" {
+        CustomTag(77)
+      } else {
+        raise @moonstate.GraphError::Unreadable(reason="bad tag value")
+      }
+    _ => raise @moonstate.GraphError::Unreadable(reason="expected InMemory")
+  }
+}
+
+///|
+test "PayloadCodec open trait supports custom and built-in types" {
+  let c : @moonstate.Codec[CustomTag] = @moonstate.trait_codec()
+  let p = c.encode(CustomTag(77))
+  assert_true(p is @moonstate.Payload::InMemory("tag:77"))
+  let CustomTag(decoded) = c.decode(p)
+  assert_eq(decoded, 77)
+
+  let bc : @moonstate.Codec[Bytes] = @moonstate.trait_codec()
+  assert_eq(bc.decode(bc.encode(b"\x09\x0a")), b"\x09\x0a")
+}
+
+///|
+test "RunConfig::resolve tracks moonknob provenance across layers" {
+  let base = @moonstate.RunConfig::preset()
+  let layer = @moonstate.RunConfig::{
+    ..base,
+    recursion_limit: 50,
+    max_concurrency: 8,
+  }
+  let (cfg, prov) = @moonstate.RunConfig::resolve(
+    preset=base,
+    config=layer,
+    max_concurrency=4,
+  )
+  assert_eq(cfg.recursion_limit, 50)
+  assert_eq(cfg.max_concurrency, 4)
+  assert_true(prov.contains("recursion_limit"))
+  assert_true(prov.contains("max_concurrency"))
+}

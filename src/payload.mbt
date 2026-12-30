@@ -36,6 +36,51 @@ pub fn Payload::is_claim_check(self : Payload) -> Bool {
 }
 
 ///|
+/// Open trait for types that encode and decode directly as a [`Payload`].
+pub(open) trait PayloadCodec {
+  fn to_payload(Self) -> Payload raise GraphError
+  fn from_payload(Payload) -> Self raise GraphError
+}
+
+///|
+/// Pass-through [`PayloadCodec`] for [`Payload`] itself.
+pub impl PayloadCodec for Payload with fn to_payload(self : Payload) -> Payload raise GraphError {
+  self
+}
+
+///|
+/// Pass-through [`PayloadCodec`] for [`Payload`] itself.
+pub impl PayloadCodec for Payload with fn from_payload(payload : Payload) -> Payload raise GraphError {
+  payload
+}
+
+///|
+/// Binary [`PayloadCodec`] for raw `Bytes`.
+pub impl PayloadCodec for Bytes with fn to_payload(self : Bytes) -> Payload raise GraphError {
+  Payload::RawBytes(self)
+}
+
+///|
+/// Binary [`PayloadCodec`] for raw `Bytes`.
+pub impl PayloadCodec for Bytes with fn from_payload(payload : Payload) -> Bytes raise GraphError {
+  match payload {
+    Payload::RawBytes(b) | Payload::Fory(b) => b
+    _ =>
+      raise GraphError::Unreadable(
+        reason="bytes codec expected RawBytes or Fory payload",
+      )
+  }
+}
+
+///|
+/// Bridge any [`PayloadCodec`] implementation into a [`Codec`].
+pub fn[T : PayloadCodec] trait_codec() -> Codec[T] {
+  Codec::new(encode=value => PayloadCodec::to_payload(value), decode=payload => {
+    PayloadCodec::from_payload(payload)
+  })
+}
+
+///|
 /// Open serialization adapter decoupling state graphs from JSON-only storage.
 pub struct Codec[T] {
   encode_fn : (T) -> Payload raise GraphError

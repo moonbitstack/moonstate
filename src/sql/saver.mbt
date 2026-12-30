@@ -10,6 +10,7 @@ pub struct SqlSaver[T] {
   statements : Statements
   lock : @async.Mutex
   dialect : @moondb.Dialect
+  spec : @moondb.DialectSpec
 }
 
 ///|
@@ -31,15 +32,18 @@ pub fn[T : @moondb.AsyncDriver] saver(
   driver : T,
   names? : Names,
   dialect? : @moondb.Dialect,
+  spec? : @moondb.DialectSpec,
 ) -> SqlSaver[T] {
   let names = names.unwrap_or(preset_names())
   let dialect = dialect.unwrap_or(driver.dialect())
+  let spec = spec.unwrap_or(dialect.spec())
   {
     driver,
     names,
-    statements: statements_of(dialect, names),
+    statements: statements_of(spec, names),
     lock: @async.Mutex::Mutex(),
     dialect,
+    spec,
   }
 }
 
@@ -48,6 +52,12 @@ pub fn[T : @moondb.AsyncDriver] saver(
 /// for.
 pub fn[T] SqlSaver::dialect(self : SqlSaver[T]) -> @moondb.Dialect {
   self.dialect
+}
+
+///|
+/// The open `DialectSpec` used to generate SQL statements.
+pub fn[T] SqlSaver::spec(self : SqlSaver[T]) -> @moondb.DialectSpec {
+  self.spec
 }
 
 ///|
@@ -233,7 +243,7 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Saver for SqlSaver[T] with fn list(
 ) -> Array[@moonstate.Checkpoint] raise {
   self.lock.acquire()
   defer self.lock.release()
-  let sql = list_text(self.dialect, self.names, before is Some(_), limit)
+  let sql = list_text(self.spec, self.names, before is Some(_), limit)
   let params = match before {
     Some(id) => [@moondb.Value::Text(thread), @moondb.Value::Text(id)]
     None => [@moondb.Value::Text(thread)]

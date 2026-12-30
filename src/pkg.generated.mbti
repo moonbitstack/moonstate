@@ -4,6 +4,7 @@ package "moonbitstack/moonstate"
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
+  "moonbitstack/moonknob",
   "moonbitstack/moonsync",
   "moonbitstack/moonsync/chan",
   "moonbitstack/moonsync/lock",
@@ -32,6 +33,8 @@ pub fn[T : @json.ToJson + @json.FromJson] json_codec() -> Codec[T]
 pub let retry : Retry
 
 pub fn[I, O] task(String, async (I) -> O, retry? : Retry) -> Task[I, O]
+
+pub fn[T : PayloadCodec] trait_codec() -> Codec[T]
 
 // Errors
 pub(all) suberror GraphError {
@@ -125,6 +128,7 @@ pub(all) struct CheckpointLimits {
   claim_check_threshold_bytes : Int64
 }
 pub fn CheckpointLimits::check_payload(Self, Payload) -> Unit raise GraphError
+pub fn CheckpointLimits::merge(Self, Self) -> Self
 
 pub struct Codec[T] {
   encode_fn : (T) -> Payload raise GraphError
@@ -279,6 +283,7 @@ pub(all) enum Payload {
 }
 pub fn Payload::byte_size(Self) -> Int64
 pub fn Payload::is_claim_check(Self) -> Bool
+pub impl PayloadCodec for Payload
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Pending {
@@ -330,6 +335,8 @@ pub(all) struct RunConfig {
 }
 pub fn RunConfig::merge(Self, Self) -> Self
 pub fn RunConfig::preset() -> Self
+#callsite(autofill(loc))
+pub fn RunConfig::resolve(preset? : Self, config? : Self, recursion_limit? : Int32, max_concurrency? : Int32, step_timeout_ms? : Int64, limits? : CheckpointLimits, interrupt_before? : Array[String], interrupt_after? : Array[String], loc~ : SourceLoc) -> (Self, @moonknob.Provenance)
 
 pub(all) struct Snapshot[S] {
   thread : String
@@ -418,6 +425,12 @@ pub(all) struct Work {
 pub(open) trait Executor {
   async fn each(Self, Array[Work]) -> Array[Done]
 }
+
+pub(open) trait PayloadCodec {
+  fn to_payload(Self) -> Payload raise GraphError
+  fn from_payload(Payload) -> Self raise GraphError
+}
+pub impl PayloadCodec for Bytes
 
 pub(open) trait Saver {
   async fn get(Self, String, id? : String) -> Checkpoint?

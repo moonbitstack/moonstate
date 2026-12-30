@@ -12,11 +12,21 @@ fn join_text(parts : Array[String], separator : String) -> String {
 }
 
 ///|
+fn is_mysql(spec : @moondb.DialectSpec) -> Bool {
+  spec.name == "mysql" || spec.name == "mariadb" || spec.name == "tidb"
+}
+
+///|
+fn is_postgres(spec : @moondb.DialectSpec) -> Bool {
+  spec.name == "postgres" || spec.name == "cockroachdb"
+}
+
+///|
 /// The bound-parameter spelling for `count` values, in order.
-fn placeholder_list(dialect : @moondb.Dialect, count : Int32) -> String {
+fn placeholder_list(spec : @moondb.DialectSpec, count : Int32) -> String {
   let parts : Array[String] = []
   for index = 0; index < count; index = index + 1 {
-    parts.push(dialect.placeholder(index + 1))
+    parts.push(spec.placeholder(index + 1))
   }
   join_text(parts, ", ")
 }
@@ -54,10 +64,11 @@ let item_columns : Array[String] = ["space", "name", "body", "updated"]
 
 ///|
 /// Build the ddl for the checkpoint table.
-fn create_checkpoint(dialect : @moondb.Dialect, table : String) -> String {
-  let key_clause = match dialect {
-    Mysql => ",\n  KEY " + table + "_by_seq (thread, seq)"
-    _ => ""
+fn create_checkpoint(spec : @moondb.DialectSpec, table : String) -> String {
+  let key_clause = if is_mysql(spec) {
+    ",\n  KEY " + table + "_by_seq (thread, seq)"
+  } else {
+    ""
   }
   "CREATE TABLE IF NOT EXISTS " +
   table +
@@ -83,17 +94,17 @@ fn create_checkpoint(dialect : @moondb.Dialect, table : String) -> String {
 }
 
 ///|
-fn create_index(dialect : @moondb.Dialect, table : String) -> String? {
-  match dialect {
-    Mysql => None
-    _ =>
-      Some(
-        "CREATE INDEX IF NOT EXISTS " +
-        table +
-        "_by_seq ON " +
-        table +
-        " (thread, seq)",
-      )
+fn create_index(spec : @moondb.DialectSpec, table : String) -> String? {
+  if is_mysql(spec) {
+    None
+  } else {
+    Some(
+      "CREATE INDEX IF NOT EXISTS " +
+      table +
+      "_by_seq ON " +
+      table +
+      " (thread, seq)",
+    )
   }
 }
 
@@ -116,10 +127,11 @@ fn create_write(table : String) -> String {
 }
 
 ///|
-fn create_item(dialect : @moondb.Dialect, table : String) -> String {
-  let key_clause = match dialect {
-    Mysql => ",\n  KEY " + table + "_by_time (updated)"
-    _ => ""
+fn create_item(spec : @moondb.DialectSpec, table : String) -> String {
+  let key_clause = if is_mysql(spec) {
+    ",\n  KEY " + table + "_by_time (updated)"
+  } else {
+    ""
   }
   "CREATE TABLE IF NOT EXISTS " +
   table +
@@ -139,13 +151,16 @@ fn create_item(dialect : @moondb.Dialect, table : String) -> String {
 
 ///|
 /// The ddl of a fresh database, in the order it has to run.
-fn create_statements(dialect : @moondb.Dialect, names : Names) -> Array[String] {
+fn create_statements(
+  spec : @moondb.DialectSpec,
+  names : Names,
+) -> Array[String] {
   let statements = [
-    create_checkpoint(dialect, names.checkpoint),
+    create_checkpoint(spec, names.checkpoint),
     create_write(names.write),
-    create_item(dialect, names.item),
+    create_item(spec, names.item),
   ]
-  for index in [create_index(dialect, names.checkpoint)] {
+  for index in [create_index(spec, names.checkpoint)] {
     match index {
       Some(statement) => statements.push(statement)
       None => ()

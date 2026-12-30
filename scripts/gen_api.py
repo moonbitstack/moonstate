@@ -31,6 +31,11 @@ PACKAGES = [
         "src/otel",
         "An executor that reports each superstep and each node inside it as a span.",
     ),
+    (
+        "moonbitstack/moonstate/crdt",
+        "src/crdt",
+        "Conflict-free distributed checkpoints and long-term memory backed by mooncrdt.",
+    ),
 ]
 
 DECL = re.compile(

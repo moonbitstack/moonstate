@@ -90,6 +90,7 @@
 <a href="#moonstate-topic">Topic</a>
 <a href="#moonstate-work">Work</a>
 <a href="#moonstate-executor">Executor</a>
+<a href="#moonstate-payloadcodec">PayloadCodec</a>
 <a href="#moonstate-saver">Saver</a>
 <a href="#moonstate-store">Store</a>
 <a href="#moonstate-functions">Functions</a>
@@ -107,6 +108,10 @@
 <a href="#otel-metered">Metered</a>
 <a href="#otel-traced">Traced</a>
 <a href="#otel-functions">Functions</a>
+</div>
+<div class="group"><b>moonstate/crdt</b>
+<a href="#crdt-crdtsaver">CrdtSaver</a>
+<a href="#crdt-crdtstore">CrdtStore</a>
 </div>
       </aside>
       <div class="entries" id="entries">
@@ -220,6 +225,7 @@
   claim_check_threshold_bytes : Int64
 }</code></pre>
 <div class="member" id="moonstate-checkpointlimits-check_payload"><pre class="sig"><code>pub fn CheckpointLimits::check_payload(Self, Payload) -&gt; Unit raise GraphError</code></pre><p>Enforce <code>max_payload_bytes</code> against a [<code>Payload</code>], raising <code>GraphError::Backend</code> on overflow.</p></div>
+<div class="member" id="moonstate-checkpointlimits-merge"><pre class="sig"><code>pub fn CheckpointLimits::merge(Self, Self) -&gt; Self</code></pre><p>Merge an override <code>CheckpointLimits</code> on top of <code>self</code> (positive overrides win).</p></div>
 </article>
 <article id="moonstate-codec"><h3><span class="kind">struct</span> Codec</h3>
 <p>Open serialization adapter decoupling state graphs from JSON-only storage.</p>
@@ -439,8 +445,9 @@
   interrupt_before : Array[String]
   interrupt_after : Array[String]
 }</code></pre>
-<div class="member" id="moonstate-runconfig-merge"><pre class="sig"><code>pub fn RunConfig::merge(Self, Self) -&gt; Self</code></pre><p>Merge an override <code>RunConfig</code> on top of <code>self</code> (positive numeric overrides win).</p></div>
+<div class="member" id="moonstate-runconfig-merge"><pre class="sig"><code>pub fn RunConfig::merge(Self, Self) -&gt; Self</code></pre><p>Merge an override <code>RunConfig</code> on top of <code>self</code> using <code>moonknob::Merge</code>.</p></div>
 <div class="member" id="moonstate-runconfig-preset"><pre class="sig"><code>pub fn RunConfig::preset() -&gt; Self</code></pre><p>Default <code>RunConfig</code> aligned with <code>default_limit</code> (25 supersteps).</p></div>
+<div class="member" id="moonstate-runconfig-resolve"><pre class="sig"><code>pub fn RunConfig::resolve(preset? : Self, config? : Self, recursion_limit? : Int32, max_concurrency? : Int32, step_timeout_ms? : Int64, limits? : CheckpointLimits, interrupt_before? : Array[String], interrupt_after? : Array[String], loc~ : SourceLoc) -&gt; (Self, @moonknob.Provenance)</code></pre><p>Resolve a layered <code>RunConfig</code> (<code>preset</code> -&gt; <code>config</code> -&gt; explicit flat args) using <code>moonknob::Chain</code>, returning both the effective config and provenance.</p></div>
 </article>
 <article id="moonstate-snapshot"><h3><span class="kind">struct</span> Snapshot</h3>
 <p>A checkpoint seen through the graph&#x27;s own state type: what a caller asks for when it wants to look at a thread, not to resume it.</p>
@@ -547,6 +554,13 @@
   async fn each(Self, Array[Work]) -&gt; Array[Done]
 }</code></pre>
 </article>
+<article id="moonstate-payloadcodec"><h3><span class="kind">trait</span> PayloadCodec</h3>
+<p>Open trait for types that encode and decode directly as a [<code>Payload</code>].</p>
+<pre class="sig"><code>pub(open) trait PayloadCodec {
+  fn to_payload(Self) -&gt; Payload raise GraphError
+  fn from_payload(Payload) -&gt; Self raise GraphError
+}</code></pre>
+</article>
 <article id="moonstate-saver"><h3><span class="kind">trait</span> Saver</h3>
 <p>Where a thread&#x27;s checkpoints live. The engine writes one per superstep and reads the last one back to resume, so an implementation only has to store records and hand them back in order.</p>
 <pre class="sig"><code>pub(open) trait Saver {
@@ -576,6 +590,7 @@
 <div class="member" id="moonstate-interrupt_step"><pre class="sig"><code>pub fn[Req : @json.ToJson, S, U] interrupt_step(id~ : String, Req) -&gt; Step[S, U]</code></pre><p>Build an [<code>InterruptReq</code>] and convert it into <code>Step::Interrupt(Json)</code>.</p></div>
 <div class="member" id="moonstate-json_codec"><pre class="sig"><code>pub fn[T : @json.ToJson + @json.FromJson] json_codec() -&gt; Codec[T]</code></pre><p>Default JSON codec bridging any <code>ToJson</code>/<code>FromJson</code> type to <code>Payload::Json</code>.</p></div>
 <div class="member" id="moonstate-task"><pre class="sig"><code>pub fn[I, O] task(String, async (I) -&gt; O, retry? : Retry) -&gt; Task[I, O]</code></pre></div>
+<div class="member" id="moonstate-trait_codec"><pre class="sig"><code>pub fn[T : PayloadCodec] trait_codec() -&gt; Codec[T]</code></pre><p>Bridge any [<code>PayloadCodec</code>] implementation into a [<code>Codec</code>].</p></div>
 <h3 id="moonstate-values">Values</h3>
 <div class="member" id="moonstate-default_limit"><pre class="sig"><code>pub let default_limit : Int32</code></pre><p>How many supersteps a run may take before it is stopped. This is the bound a graph made of cycles relies on; it is LangGraph 1.2&#x27;s default recursion limit of 25 (<code>libs/langgraph/langgraph/constants.py</code>), kept the same so a graph ported from there needs no new number.</p></div>
 <div class="member" id="moonstate-default_limits"><pre class="sig"><code>pub let default_limits : CheckpointLimits</code></pre><p>Default checkpoint limits (16 MiB hard cap, 256 KiB ClaimCheck threshold).</p></div>
@@ -607,8 +622,10 @@
   statements : Statements
   lock : @async.Mutex
   dialect : @spec.Dialect
+  spec : @spec.DialectSpec
 }</code></pre>
 <div class="member" id="sql-sqlsaver-dialect"><pre class="sig"><code>pub fn[T] SqlSaver::dialect(Self[T]) -&gt; @spec.Dialect</code></pre><p>The dialect the driver reported, which is the one the statements were written for.</p></div>
+<div class="member" id="sql-sqlsaver-spec"><pre class="sig"><code>pub fn[T] SqlSaver::spec(Self[T]) -&gt; @spec.DialectSpec</code></pre><p>The open <code>DialectSpec</code> used to generate SQL statements.</p></div>
 </article>
 <article id="sql-sqlstore"><h3><span class="kind">struct</span> SqlStore</h3>
 <p>Long-term memory in a SQL table: spaced keys, each holding one JSON value.  The store is meant to outlive a thread, so it shares the connection discipline with the saver: one connection, one mutex, one saver and one store per connection.</p>
@@ -618,11 +635,13 @@
   statements : Statements
   lock : @async.Mutex
   dialect : @spec.Dialect
+  spec : @spec.DialectSpec
 }</code></pre>
+<div class="member" id="sql-sqlstore-spec"><pre class="sig"><code>pub fn[T] SqlStore::spec(Self[T]) -&gt; @spec.DialectSpec</code></pre><p>The open <code>DialectSpec</code> used to generate SQL statements.</p></div>
 </article>
 <h3 id="sql-functions">Functions</h3>
-<div class="member" id="sql-saver"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] saver(T, names? : Names, dialect? : @spec.Dialect) -&gt; SqlSaver[T]</code></pre><p>A saver over <code>driver</code>, using the tables in <code>names</code>. Nothing is written until <code>setup</code> has run: a saver does not create tables behind the caller&#x27;s back, because a service account is often not allowed to.  ``<code>moonbit nocheck let saver = @sql.saver(connection) saver.setup() let graph = builder.compile(&quot;job&quot;, saver=saver) </code>`<code>  </code>dialect` overrides what the driver reports. A driver that numbers its parameters has to report its own dialect for this to be unnecessary; until it does, naming it here is the difference between one statement working and the first one being rejected by the server.</p></div>
-<div class="member" id="sql-store"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] store(T, names? : Names, dialect? : @spec.Dialect) -&gt; SqlStore[T]</code></pre><p>A store over <code>driver</code>, using the tables in <code>names</code>. <code>setup</code> on a saver of the same tables creates what this needs.  <code>dialect</code> overrides what the driver reports, the way <code>saver</code>&#x27;s does.</p></div>
+<div class="member" id="sql-saver"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] saver(T, names? : Names, dialect? : @spec.Dialect, spec? : @spec.DialectSpec) -&gt; SqlSaver[T]</code></pre><p>A saver over <code>driver</code>, using the tables in <code>names</code>. Nothing is written until <code>setup</code> has run: a saver does not create tables behind the caller&#x27;s back, because a service account is often not allowed to.  ``<code>moonbit nocheck let saver = @sql.saver(connection) saver.setup() let graph = builder.compile(&quot;job&quot;, saver=saver) </code>`<code>  </code>dialect` overrides what the driver reports. A driver that numbers its parameters has to report its own dialect for this to be unnecessary; until it does, naming it here is the difference between one statement working and the first one being rejected by the server.</p></div>
+<div class="member" id="sql-store"><pre class="sig"><code>pub fn[T : @spec.AsyncDriver] store(T, names? : Names, dialect? : @spec.Dialect, spec? : @spec.DialectSpec) -&gt; SqlStore[T]</code></pre><p>A store over <code>driver</code>, using the tables in <code>names</code>. <code>setup</code> on a saver of the same tables creates what this needs.  <code>dialect</code> overrides what the driver reports, the way <code>saver</code>&#x27;s does.</p></div>
 <h3 id="sql-values">Values</h3>
 <div class="member" id="sql-names"><pre class="sig"><code>pub let names : Names</code></pre><p>The names a saver and a store take when nothing else is asked for.</p></div>
 </section>
@@ -652,6 +671,37 @@
 <h3 id="otel-functions">Functions</h3>
 <div class="member" id="otel-metered"><pre class="sig"><code>pub fn metered(&amp;@moonstate.Executor, meter~ : @meter.Meter, now~ : () -&gt; Int64) -&gt; Metered raise @meter.Refused</code></pre><p>Wrap <code>inner</code> so every superstep records execution counts, retries, failures, and duration in nanoseconds using <code>meter</code> and the injected <code>now</code> clock.</p></div>
 <div class="member" id="otel-traced"><pre class="sig"><code>pub fn traced(&amp;@moonstate.Executor, tracer~ : @trace.Tracer, now~ : () -&gt; Int64) -&gt; Traced</code></pre><p>Wrap <code>inner</code> so every task it runs is traced. <code>now</code> supplies the nanosecond timestamps; this library does not read a clock of its own, so a replay can run on a timeline the caller chose.</p></div>
+</section>
+<section id="crdt-top"><h2><span class="pkg">moonstate/crdt</span></h2><p>Conflict-free distributed checkpoints and long-term memory backed by mooncrdt.</p>
+<article id="crdt-crdtsaver"><h3><span class="kind">struct</span> CrdtSaver</h3>
+<p>Conflict-free distributed checkpoint saver backed by <code>@mooncrdt/state.LwwMap</code> and hybrid logical clocks (<code>Hlc</code>).</p>
+<pre class="sig"><code>pub struct CrdtSaver {
+  replica : @spec.ReplicaId
+  mut hlc : @spec.Hlc
+  clock : () -&gt; UInt64
+  mut checkpoints : @state.LwwMap[String, @moonstate.Checkpoint]
+  mut writes : @state.LwwMap[String, Array[@json.Json]]
+  mut vv : @spec.VersionVector
+}</code></pre>
+<div class="member" id="crdt-crdtsaver-new"><pre class="sig"><code>pub fn CrdtSaver::new(replica~ : String, clock? : () -&gt; UInt64) -&gt; Self</code></pre><p>Construct a new replica-scoped [<code>CrdtSaver</code>].</p></div>
+<div class="member" id="crdt-crdtsaver-replica"><pre class="sig"><code>pub fn CrdtSaver::replica(Self) -&gt; @spec.ReplicaId</code></pre><p>Return this saver&#x27;s replica identifier.</p></div>
+<div class="member" id="crdt-crdtsaver-sync_from"><pre class="sig"><code>pub fn CrdtSaver::sync_from(Self, Self) -&gt; Unit</code></pre><p>Merge all checkpoints, pending task writes, and causal metadata from <code>other</code>.</p></div>
+<div class="member" id="crdt-crdtsaver-version"><pre class="sig"><code>pub fn CrdtSaver::version(Self) -&gt; @spec.VersionVector</code></pre><p>Return this saver&#x27;s current causal version vector.</p></div>
+</article>
+<article id="crdt-crdtstore"><h3><span class="kind">struct</span> CrdtStore</h3>
+<p>Conflict-free distributed long-term memory store backed by <code>@mooncrdt/state.LwwMap</code> and hybrid logical clocks (<code>Hlc</code>).</p>
+<pre class="sig"><code>pub struct CrdtStore {
+  replica : @spec.ReplicaId
+  mut hlc : @spec.Hlc
+  clock : () -&gt; UInt64
+  mut items : @state.LwwMap[String, @moonstate.Item]
+  mut vv : @spec.VersionVector
+}</code></pre>
+<div class="member" id="crdt-crdtstore-new"><pre class="sig"><code>pub fn CrdtStore::new(replica~ : String, clock? : () -&gt; UInt64) -&gt; Self</code></pre><p>Construct a new replica-scoped [<code>CrdtStore</code>].</p></div>
+<div class="member" id="crdt-crdtstore-replica"><pre class="sig"><code>pub fn CrdtStore::replica(Self) -&gt; @spec.ReplicaId</code></pre><p>Return this store&#x27;s replica identifier.</p></div>
+<div class="member" id="crdt-crdtstore-sync_from"><pre class="sig"><code>pub fn CrdtStore::sync_from(Self, Self) -&gt; Unit</code></pre><p>Merge all items and causal metadata from <code>other</code>.</p></div>
+<div class="member" id="crdt-crdtstore-version"><pre class="sig"><code>pub fn CrdtStore::version(Self) -&gt; @spec.VersionVector</code></pre><p>Return this store&#x27;s current causal version vector.</p></div>
+</article>
 </section>
       </div>
     </main>

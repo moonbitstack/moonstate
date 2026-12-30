@@ -11,9 +11,9 @@ import {
 // Values
 pub let names : Names
 
-pub fn[T : @spec.AsyncDriver] saver(T, names? : Names, dialect? : @spec.Dialect) -> SqlSaver[T]
+pub fn[T : @spec.AsyncDriver] saver(T, names? : Names, dialect? : @spec.Dialect, spec? : @spec.DialectSpec) -> SqlSaver[T]
 
-pub fn[T : @spec.AsyncDriver] store(T, names? : Names, dialect? : @spec.Dialect) -> SqlStore[T]
+pub fn[T : @spec.AsyncDriver] store(T, names? : Names, dialect? : @spec.Dialect, spec? : @spec.DialectSpec) -> SqlStore[T]
 
 // Errors
 pub(all) suberror Failed {
@@ -34,6 +34,7 @@ pub struct SqlSaver[T] {
   statements : Statements
   lock : @async.Mutex
   dialect : @spec.Dialect
+  spec : @spec.DialectSpec
 }
 pub async fn[T : @spec.AsyncDriver] SqlSaver::delete(Self[T], String) -> Unit
 pub fn[T] SqlSaver::dialect(Self[T]) -> @spec.Dialect
@@ -43,6 +44,7 @@ pub async fn[T : @spec.AsyncDriver] SqlSaver::list(Self[T], String, limit? : Int
 pub async fn[T : @spec.AsyncDriver] SqlSaver::put(Self[T], @moonstate.Checkpoint) -> Unit
 pub async fn[T : @spec.AsyncDriver] SqlSaver::put_writes(Self[T], String, String, String, Array[@json.Json]) -> Unit
 pub async fn[T : @spec.AsyncDriver] SqlSaver::setup(Self[T]) -> Unit
+pub fn[T] SqlSaver::spec(Self[T]) -> @spec.DialectSpec
 pub impl[T : @spec.AsyncDriver] @moonstate.Saver for SqlSaver[T]
 
 pub struct SqlStore[T] {
@@ -51,12 +53,14 @@ pub struct SqlStore[T] {
   statements : Statements
   lock : @async.Mutex
   dialect : @spec.Dialect
+  spec : @spec.DialectSpec
 }
 pub async fn[T : @spec.AsyncDriver] SqlStore::delete(Self[T], Array[String], String) -> Unit
 pub async fn[T : @spec.AsyncDriver] SqlStore::get(Self[T], Array[String], String) -> @moonstate.Item?
 pub async fn[T : @spec.AsyncDriver] SqlStore::put(Self[T], Array[String], String, @json.Json) -> Unit
 pub async fn[T : @spec.AsyncDriver] SqlStore::search(Self[T], Array[String], query? : String, filter? : Map[String, @json.Json], limit? : Int32) -> Array[@moonstate.Item]
 pub async fn[T : @spec.AsyncDriver] SqlStore::setup(Self[T]) -> Unit
+pub fn[T] SqlStore::spec(Self[T]) -> @spec.DialectSpec
 pub impl[T : @spec.AsyncDriver] @moonstate.Store for SqlStore[T]
 
 type Statements

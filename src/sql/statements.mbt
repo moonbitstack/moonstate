@@ -1,7 +1,7 @@
 ///|
 /// An insert that replaces the row when its key is already there.
 fn upsert_text(
-  dialect : @moondb.Dialect,
+  spec : @moondb.DialectSpec,
   table : String,
   columns : Array[String],
   keys : Array[String],
@@ -11,7 +11,7 @@ fn upsert_text(
     " (" +
     join_text(columns, ", ") +
     ") VALUES (" +
-    placeholder_list(dialect, columns.length()) +
+    placeholder_list(spec, columns.length()) +
     ")"
   let updates : Array[String] = []
   for column in columns {
@@ -19,20 +19,16 @@ fn upsert_text(
       updates.push(column)
     }
   }
-  match dialect {
-    Mysql =>
-      head +
-      " ON DUPLICATE KEY UPDATE " +
-      join_text(
-        updates.map(column => column + " = VALUES(" + column + ")"),
-        ", ",
-      )
-    _ =>
-      head +
-      " ON CONFLICT (" +
-      join_text(keys, ", ") +
-      ") DO UPDATE SET " +
-      join_text(updates.map(column => column + " = excluded." + column), ", ")
+  if is_mysql(spec) {
+    head +
+    " ON DUPLICATE KEY UPDATE " +
+    join_text(updates.map(column => column + " = VALUES(" + column + ")"), ", ")
+  } else {
+    head +
+    " ON CONFLICT (" +
+    join_text(keys, ", ") +
+    ") DO UPDATE SET " +
+    join_text(updates.map(column => column + " = excluded." + column), ", ")
   }
 }
 
@@ -58,66 +54,66 @@ struct Statements {
 let checkpoint_select : String = join_text(checkpoint_columns, ", ")
 
 ///|
-fn statements_of(dialect : @moondb.Dialect, names : Names) -> Statements {
+fn statements_of(spec : @moondb.DialectSpec, names : Names) -> Statements {
   let checkpoint = names.checkpoint
   let write = names.write
   let item = names.item
   {
-    create: create_statements(dialect, names),
-    put: upsert_text(dialect, checkpoint, checkpoint_columns, ["thread", "id"]),
+    create: create_statements(spec, names),
+    put: upsert_text(spec, checkpoint, checkpoint_columns, ["thread", "id"]),
     latest: "SELECT " +
     checkpoint_select +
     " FROM " +
     checkpoint +
     " WHERE thread = " +
-    dialect.placeholder(1) +
+    spec.placeholder(1) +
     " ORDER BY seq DESC LIMIT 1",
     one: "SELECT " +
     checkpoint_select +
     " FROM " +
     checkpoint +
     " WHERE thread = " +
-    dialect.placeholder(1) +
+    spec.placeholder(1) +
     " AND id = " +
-    dialect.placeholder(2),
+    spec.placeholder(2),
     writes: "SELECT task, steps FROM " +
     write +
     " WHERE thread = " +
-    dialect.placeholder(1) +
+    spec.placeholder(1) +
     " AND checkpoint = " +
-    dialect.placeholder(2) +
+    spec.placeholder(2) +
     " ORDER BY task",
-    put_write: upsert_text(dialect, write, write_columns, [
+    put_write: upsert_text(spec, write, write_columns, [
       "thread", "checkpoint", "task",
     ]),
     drop_checkpoints: "DELETE FROM " +
     checkpoint +
     " WHERE thread = " +
-    dialect.placeholder(1),
+    spec.placeholder(1),
     drop_writes: "DELETE FROM " +
     write +
     " WHERE thread = " +
-    dialect.placeholder(1),
+    spec.placeholder(1),
     item_get: "SELECT space, name, body FROM " +
     item +
     " WHERE space = " +
-    dialect.placeholder(1) +
+    spec.placeholder(1) +
     " AND name = " +
-    dialect.placeholder(2),
-    item_put: upsert_text(dialect, item, item_columns, ["space", "name"]),
+    spec.placeholder(2),
+    item_put: upsert_text(spec, item, item_columns, ["space", "name"]),
     item_delete: "DELETE FROM " +
     item +
     " WHERE space = " +
-    dialect.placeholder(1) +
+    spec.placeholder(1) +
     " AND name = " +
-    dialect.placeholder(2),
+    spec.placeholder(2),
   }
 }
 
 ///|
 /// The page of a thread's checkpoints.
 fn list_text(
-  dialect : @moondb.Dialect,
+  spec : @moondb.DialectSpec,
   names : Names,
   before : Bool,
   limit : Int32?,
@@ -127,8 +123,8 @@ fn list_text(
     " FROM " +
     names.checkpoint +
     " WHERE thread = " +
-    dialect.placeholder(1)
-  let middle = if before { " AND id < " + dialect.placeholder(2) } else { "" }
+    spec.placeholder(1)
+  let middle = if before { " AND id < " + spec.placeholder(2) } else { "" }
   let tail = match limit {
     Some(limit) => " ORDER BY seq DESC LIMIT " + limit.to_string()
     None => " ORDER BY seq DESC"
@@ -195,17 +191,18 @@ fn decode_segment(part : String) -> String {
 ///|
 /// The search over the store, narrowed by the space and optional text.
 fn search_text(
-  dialect : @moondb.Dialect,
+  spec : @moondb.DialectSpec,
   names : Names,
   prefix : String,
   narrowed : Bool,
 ) -> String {
-  let position = match dialect {
-    Postgres => "STRPOS(body, "
-    _ => "INSTR(body, "
+  let position = if is_postgres(spec) {
+    "STRPOS(body, "
+  } else {
+    "INSTR(body, "
   }
   let text = if narrowed {
-    " AND " + position + dialect.placeholder(2) + ") > 0"
+    " AND " + position + spec.placeholder(2) + ") > 0"
   } else {
     ""
   }
@@ -214,7 +211,7 @@ fn search_text(
   " WHERE SUBSTR(space, 1, " +
   prefix.length().to_string() +
   ") = " +
-  dialect.placeholder(1) +
+  spec.placeholder(1) +
   text +
   " ORDER BY updated DESC, name"
 }

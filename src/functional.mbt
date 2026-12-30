@@ -93,7 +93,7 @@ pub async fn[I : @json.ToJson, O : @json.ToJson + @json.FromJson] Task::call(
           )
       }
     None => {
-      let work = {
+      let work : Work = {
         graph: context.graph,
         node: "task:" + self.name,
         thread: context.run.thread(),

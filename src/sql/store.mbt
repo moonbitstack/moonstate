@@ -10,6 +10,7 @@ pub struct SqlStore[T] {
   statements : Statements
   lock : @async.Mutex
   dialect : @moondb.Dialect
+  spec : @moondb.DialectSpec
 }
 
 ///|
@@ -21,16 +22,25 @@ pub fn[T : @moondb.AsyncDriver] store(
   driver : T,
   names? : Names,
   dialect? : @moondb.Dialect,
+  spec? : @moondb.DialectSpec,
 ) -> SqlStore[T] {
   let names = names.unwrap_or(preset_names())
   let dialect = dialect.unwrap_or(driver.dialect())
+  let spec = spec.unwrap_or(dialect.spec())
   {
     driver,
     names,
-    statements: statements_of(dialect, names),
+    statements: statements_of(spec, names),
     lock: @async.Mutex::Mutex(),
     dialect,
+    spec,
   }
+}
+
+///|
+/// The open `DialectSpec` used to generate SQL statements.
+pub fn[T] SqlStore::spec(self : SqlStore[T]) -> @moondb.DialectSpec {
+  self.spec
 }
 
 ///|
@@ -113,7 +123,7 @@ pub impl[T : @moondb.AsyncDriver] @moonstate.Store for SqlStore[T] with fn searc
   defer self.lock.release()
   let prefix = space_text(space)
   let narrowed = query is Some(_)
-  let sql = search_text(self.dialect, self.names, prefix, narrowed)
+  let sql = search_text(self.spec, self.names, prefix, narrowed)
   let params = match query {
     Some(text) => [@moondb.Value::Text(prefix), @moondb.Value::Text(text)]
     None => [@moondb.Value::Text(prefix)]
