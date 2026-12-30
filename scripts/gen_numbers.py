@@ -32,7 +32,7 @@ def read(pattern: str, path: Path) -> str:
 
 def figures() -> list[tuple[str, str]]:
     version = read(r'^version\s*=\s*"([^"]+)"', ROOT / "moon.mod")
-    limit = read(r"default_limit\s*:\s*Int32\s*=\s*(\d+)", ROOT / "src" / "graph.mbt")
+    limit = read(r"default_limit\s*:\s*Int32\s*=\s*(\d+)", ROOT / "src" / "spec" / "graph.mbt")
 
     vectors = json.loads((ROOT / "scripts" / "vectors.json").read_text(encoding="utf-8"))
     graphs = len(vectors)
