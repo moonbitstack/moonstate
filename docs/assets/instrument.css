@@ -214,18 +214,6 @@ pre code {
   gap: 9px;
 }
 
-.mark::before {
-  content: "";
-  width: 13px;
-  height: 13px;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, var(--paper) 0 26%, transparent 27%),
-    linear-gradient(90deg, var(--jade) 0 50%, transparent 50%);
-  opacity: 0.95;
-}
-
 .nav {
   display: flex;
   flex-wrap: wrap;
